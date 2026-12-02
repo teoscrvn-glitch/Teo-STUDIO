@@ -10,7 +10,7 @@ for page in ('index.html', '2.html', 'share.html'):
 css = (front / 'assets/css/catalog-mobile-v609.css').read_text()
 assert '#productGrid.product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))' in css
 assert '@media(max-width:560px){#productGrid.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))' in css
-assert '@media(hover:none) and (pointer:coarse) and (max-width:1024px){#productGrid.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))' in css
+assert '@media(hover:none) and (pointer:coarse)' not in css, 'V61.0: coarse-pointer rule must not force desktop-site mode into two columns'
 assert '#productGrid .product-card>.product-body' in css and 'visibility:visible;opacity:1' in css
 assert 'aspect-ratio:16/10' in css
 assert 'animation:teoSalesRight 52s linear infinite' in css
@@ -34,4 +34,4 @@ assert 'rankings-modern.css' not in rank and 'rankings-modern-v60.css' not in ra
 account = (front / 'account.html').read_text()
 assert 'id="accountBackShare"' in account and 'class="account-brand"' in account
 
-print('PASS V60.9: catalog CSS wired on main/legacy/tenant Share, phone/coarse two-column + desktop three-column, product content visibility, LTR sales marquee + animated edge, same-document leaderboard history, account return routing and AI/tenant ID preservation.')
+print('PASS V60.9: catalog CSS wired on main/legacy/tenant Share, phone two-column + desktop three-column without coarse-pointer override, product content visibility, LTR sales marquee + animated edge, same-document leaderboard history, account return routing and AI/tenant ID preservation.')

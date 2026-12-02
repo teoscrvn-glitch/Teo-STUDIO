@@ -1,0 +1,10 @@
+name = "teostudio-mcp-readonly"
+main = "mcp-worker.js"
+compatibility_date = "2026-09-18"
+
+# Deploy as a separate Worker. Do not change cloudflare/wrangler.toml
+# or replace the production Worker named "teo-studio".
+[[d1_databases]]
+binding = "DB"
+database_name = "teo-studio"
+database_id = "567f1c65-c144-414e-8bc4-26a3a0d276ca"

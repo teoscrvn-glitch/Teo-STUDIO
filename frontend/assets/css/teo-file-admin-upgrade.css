@@ -59,3 +59,39 @@ body.teo-admin-classic .teo-file-admin-card .admin-product-actions .table-btn,bo
  .teo-ui-toggle{font-size:10px;padding:7px 8px}
 }
 @media(prefers-reduced-motion:reduce){.teo-file-admin-card{scroll-behavior:auto}}
+
+/* V61.0 — centered, roomy file editor dialog */
+#fileFormCard.teo-editor-open,#productFormCard.teo-editor-open{
+ position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;
+ transform:translate(-50%,-50%)!important;width:min(1040px,calc(100vw - 32px))!important;
+ height:auto!important;max-height:min(92dvh,940px)!important;overflow:auto!important;
+ margin:0!important;padding:0!important;border:1px solid rgba(120,160,210,.32)!important;
+ border-radius:20px!important;background:#0c1320!important;
+ box-shadow:0 0 0 100vmax rgba(2,6,14,.78),0 28px 100px rgba(0,0,0,.75)!important;
+ backdrop-filter:blur(18px);overscroll-behavior:contain
+}
+#fileFormCard.teo-editor-open:before,#productFormCard.teo-editor-open:before{display:none!important;content:none!important}
+.teo-editor-toolbar{position:sticky;top:0;z-index:12;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 17px;border-bottom:1px solid rgba(148,163,184,.18);background:rgba(17,26,42,.98)}
+.teo-editor-toolbar>div:first-child{display:grid;gap:3px}.teo-editor-toolbar>div:first-child b{color:#f3f7ff;font-size:15px}
+.teo-editor-toolbar-actions{display:flex;align-items:center;gap:8px}
+.teo-editor-toolbar button{min-height:38px;padding:8px 12px;border:1px solid rgba(148,163,184,.25);border-radius:10px;background:#1b2940;color:#edf4ff;font-weight:750;cursor:pointer}
+.teo-editor-toolbar .teo-editor-reset{border-color:rgba(251,191,36,.3);background:rgba(120,75,15,.2);color:#fcd78b}
+#fileFormCard.teo-editor-open form,#productFormCard.teo-editor-open form{padding:18px!important;max-width:100%!important;margin:0 auto;box-sizing:border-box}
+.theme-template-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.theme-template-choice{display:grid;gap:7px;min-width:0;padding:11px;border:1px solid rgba(148,163,184,.22);border-radius:13px;background:#101827;color:#eaf1fb;text-align:left;cursor:pointer}
+.theme-template-choice.is-selected{border-color:#67c5ff;box-shadow:0 0 0 2px rgba(103,197,255,.14),0 0 20px rgba(64,151,255,.12)}
+.theme-template-choice b{font-size:13px}.theme-template-choice small{color:#9eacc0;font-size:11px}
+.theme-template-thumb{display:flex;gap:5px;align-items:flex-end;height:54px;padding:7px;border-radius:9px;overflow:hidden}
+.theme-template-thumb i{display:block;border-radius:5px}
+.theme-template-thumb--classic{background:#1b2638}.theme-template-thumb--classic i:nth-child(1){width:28%;height:85%;background:#45536b}.theme-template-thumb--classic i:nth-child(2){width:42%;height:62%;background:#6b7b92}.theme-template-thumb--classic i:nth-child(3){width:24%;height:72%;background:#253d58}
+.theme-template-thumb--modern{background:linear-gradient(130deg,#07101f,#142b45)}.theme-template-thumb--modern i:nth-child(1){width:30%;height:95%;background:#4c8dff}.theme-template-thumb--modern i:nth-child(2){width:40%;height:72%;background:#35c7b2}.theme-template-thumb--modern i:nth-child(3){width:22%;height:85%;background:#8b7cff}
+.theme-live-preview{border-radius:var(--preview-radius,18px);padding:16px;background:#111827;color:#f4f7fc;border:1px solid rgba(148,163,184,.22);display:grid;gap:8px}
+.theme-live-preview[data-preset="classic"]{background:#e8edf3;color:#263447;border-color:#aebccc}
+.theme-live-preview[data-preset="modern"]{background:linear-gradient(135deg,#07101f,#152b45);color:#eff6ff;border-color:#3c76aa}
+.theme-live-preview button{justify-self:start;padding:8px 12px;border:0;border-radius:var(--preview-radius,18px);background:var(--preview-accent,#49b8a9);color:#06111f;font-weight:800}
+@media(max-width:650px){
+ #fileFormCard.teo-editor-open,#productFormCard.teo-editor-open{width:calc(100vw - 14px)!important;max-height:calc(100dvh - 16px)!important;border-radius:15px!important}
+ #fileFormCard.teo-editor-open form,#productFormCard.teo-editor-open form{padding:12px!important}
+ .teo-editor-toolbar{padding:10px 11px}.teo-editor-toolbar>div:first-child b{font-size:13px}
+ .teo-editor-toolbar button{min-height:36px;padding:7px 9px;font-size:11px}
+}

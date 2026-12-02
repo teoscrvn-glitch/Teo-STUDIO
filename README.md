@@ -1,60 +1,58 @@
-# TeoStudio — V58.11 AI Tool Calling & Knowledge Upgrade
+# TeoStudio — Project source (V60.9 baseline)
 
-Latest backend release: **V58.11**. Téo AI now supports bounded OpenAI-compatible tool calling for public file search, approved knowledge lookup, optional web search, and permission-scoped account/Studio read operations. All AI tools are read-only; purchases, wallet mutations, payouts, key issuance and destructive actions remain in their existing authenticated workflows.
+This README replaces the stale V58.11/V58.10/V58.4 headings that remained in the previous archive.
 
-See `CHANGELOG_V58.11_AI_TOOLS.md`, `DEPLOY_V58.11_AI_TOOLING.md`, and `AI_TOOLING_GITHUB_RESEARCH.md`.
+## Version baseline
 
-# TeoStudio — V58.10 Visual System
+- **Source archive baseline:** V60.9.
+- **Latest version evidence in this archive:** `CHANGELOG_V60.9.md`, `MERGE_NOTES_V60.9.md`, and `TEST_REPORT_V60.9.md`.
+- **Production Worker configuration:** `cloudflare/wrangler.toml` (`name = "teo-studio"`).
+- **Frontend assets:** `frontend/`.
+- **Main Worker:** `cloudflare/worker.js`.
+- **D1 binding:** `DB`; database name `teo-studio`.
+- **Build validation:** `bash scripts/check-build.sh`.
 
-Current frontend visual layer: **V58.10** (page-specific visual identities, local illustrations, selective lightweight 3D depth). Backend/API build remains **V58.9** because this visual patch does not change Worker routes or server behavior.
+Version labels are based on the newest release artifacts present in this source archive. They do not prove which commit or build is currently deployed to Cloudflare Production.
 
-See `VERSION_V58.10.md`, `CHANGELOG_V58.10.md`, and run `sh scripts/check-build.sh` before deploying. V58.9 transaction/Seller/Task changes remain part of this package.
+## Architecture
 
-# TeoStudio — V58.4
+TeoStudio is a Cloudflare Workers application with static frontend assets, a Worker API/backend, and a D1 database. The main Worker owns authentication, account/tenant access, catalog, AI assistant, wallet, seller/admin workflows, payment integrations, notifications, and other application routes.
 
-Latest release: **V58.4 Card Gateway, Merchant Center, Ads Configuration & Agent**.
-See `CHANGELOG_V58.4_CARD_MERCHANT_ADS_AGENT.md`, `DEPLOY_V58.4_CARD_MERCHANT_ADS_AGENT.md`, and `TEST_REPORT_V58.4_CARD_MERCHANT_ADS_AGENT.md` before deploying.
+The current Téo AI backend already has authenticated chat/agent routes and bounded tool calling. Its available tools are assembled according to the active session and permission context. Personal wallet/order/Studio lookups require the authenticated buyer and explicit AI-personalization opt-in. Tenant overview is scoped to the authenticated tenant administrator. Do not bypass these checks or expose private tools through a global MCP credential.
 
-# TeoStudio V58.1 — Note Designer & Secure Flow
+## AI and MCP
 
-Current release notes: see `CHANGELOG_V58.1_NOTE_DESIGNER_FLOW.md`, `DEPLOY_V58.1_NOTE_DESIGNER_FLOW.md` and `TEST_REPORT_V58.1_NOTE_DESIGNER_FLOW.md`.
+- Existing in-site assistant: `/api/assistant/chat` and `/api/assistant/agent` (verify route behavior in `cloudflare/worker.js` before changing).
+- Existing AI provider configuration: `AI_API_URL` and `AI_MODEL` in `cloudflare/wrangler.toml`; `AI_API_KEY` remains a Cloudflare Secret.
+- Optional web search uses a separate secret configured in the Cloudflare dashboard.
+- **New optional MCP adapter:** `cloudflare/mcp-worker.js`, configured by `cloudflare/wrangler.mcp.toml`. It is a separate Worker and exposes only:
+  - `search_public_files`
+  - `search_approved_knowledge`
+- The MCP adapter is read-only. It does not expose buyer records, wallets, purchases, Studio admin data, payment actions, secrets, writes, or deletes.
+- MCP deployment is optional and separate from the production site. Follow `MCP_SETUP.md`.
 
-# TeoStudio V57.10 — Link4M API diagnostic
+## Production safety rules
 
-See `VERSION_V57.10.md`, `DEPLOY_V57.10_LINK4M_API_DIAGNOSTIC.md`, and `TEST_REPORT_V57.10_LINK4M_API_DIAGNOSTIC.md` for this release.
+1. Do not rename or replace the production Worker `teo-studio`.
+2. Do not change the existing D1 database ID, delete/recreate the database, or run destructive migrations.
+3. Preserve Cloudflare dashboard Variables, Secrets, and Bindings. Never commit secret values.
+4. Keep `ADMIN_KEY`, `AI_API_KEY`, payment credentials, SMTP credentials, Telegram tokens, Turnstile secrets, and encryption keys in Cloudflare Secrets only.
+5. Test on a Preview/staging Worker and a separate test database before production deployment.
+6. Back up D1 before any production migration.
+7. Do not infer that a successful static build proves payment callbacks, auth/session ownership, email delivery, or production D1 behavior.
 
-# TeoStudio V56.16 — Account, Wallet & Tenant Suite
+## Repository guide
 
-This release bundles the account/session, wallet purchase UX, tenant dashboard, email notification and configuration-preservation work for the existing TeoStudio Cloudflare Worker project.
+- `CHANGELOG_V*.md`: release-level change history.
+- `DEPLOY_*.md`: deployment instructions for individual releases.
+- `TEST_REPORT_*.md`: checks actually reported for each release.
+- `cloudflare/`: Worker source and Wrangler configurations.
+- `frontend/`: browser application and static assets.
+- `scripts/`: build, parity, reference, and source checks.
 
-## Latest patch in this archive — V57.9
-- `VERSION_V57.9.md` — release scope.
-- `CHANGELOG_V57.9_IDENTITY_RATE_SECURITY.md` — persistent account/IP/network login throttles and IP-header hardening.
-- `DEPLOY_V57.9_IDENTITY_RATE_SECURITY.md` — deploy steps and new D1 behavior.
-- `CLOUDFLARE_WAF_V57.9.md` — recommended zone-level WAF rate-limit rules to configure in Cloudflare Dashboard.
-- `TEST_REPORT_V57.9_IDENTITY_RATE_SECURITY.md` — local test scope and production limitations.
+For the latest source-specific details, read `CHANGELOG_V60.9.md`, `MERGE_NOTES_V60.9.md`, and `TEST_REPORT_V60.9.md`. Older version documents remain historical records; they are not the current release overview.
 
-The release keeps the previous V56/V57 feature set and existing D1 database. It does not include or modify any Cloudflare Secret values.
 
-## Read before deploying
-- `VERSION_V56.16.md` — exact scope and limitations.
-- `DEPLOY_V56.16_ACCOUNT_WALLET_TENANT.md` — mobile/GitHub/Cloudflare deployment guide.
-- `TEST_REPORT_V56.16.md` — checks run and untested production behavior.
+## V61.0 merged package
 
-## Cloudflare configuration
-- Keep existing Worker name `teo-studio`, D1 binding `DB`, database name `teo-studio`, and database ID unchanged.
-- The non-secret Production vars are documented in `cloudflare/wrangler.toml`, including `BUMX_API_URL`, `LINK4M_API_URL`, `SEPAY_ACCOUNT_NUMBER`, `SEPAY_BANK_CODE`, and `TURNSTILE_SITE_KEY`. Confirm they still match Cloudflare Production before deployment.
-- Keep `ADMIN_KEY`, `SEPAY_API_KEY`, `TURNSTILE_SECRET`, `OXMAIL_SMTP_PASS`, and any AI/Telegram credentials as Cloudflare Secrets. Secret values must never be committed to GitHub or placed in this ZIP.
-- Do not delete or recreate the D1 database. The Worker uses additive migrations; still make a D1 backup before production deployment.
-
-## Main improvements in V56.16
-- Purchase button handler shared by main and tenant file detail pages; wallet shortfall is explained before submitting a purchase.
-- Purchase still requires verified account, Turnstile, explicit acceptance, explicit final confirmation, idempotency key and server-side balance/product validation.
-- Account login accepts ID or email; self-registration requires unique login ID, email verification and password. Buyer session supports a 7-day idle timeout and explicit logout.
-- Tenant Admin SSO for the verified account owner, legacy manual tenant login compatibility, per-Studio statistics, comments/files/tags/settings/notifications/security blocklist and owner-only wallet views.
-- Tenant statistics are scoped to that tenant; no main-site wallet top-up statistics or master Admin withdrawal-approval queue is exposed in Tenant Admin.
-- Email notifications are sent by the existing OxMail sender for supported account/security/purchase/top-up/tenant events when SMTP is configured.
-- Teo AI has safe navigation/report helpers; financial/destructive operations remain user-confirmed. Full natural-language AI requires an external API configuration.
-
-## Important
-Static checks do not prove a real SePay webhook, email delivery, purchase debit, seller ledger credit, withdrawal, session ownership or end-to-end browser flow against production. Test on Preview or a branch with a separate D1 first.
+See `RELEASE_V61.0_MERGED.md` for the exact composition. V61.0 frontend files are already overlaid into this source tree. Two optional MCP Workers are kept separate from production: the TeoStudio read-only data adapter (`cloudflare/mcp-worker.js`) and the Cloudflare Workers manager (`cloudflare/mcp-manager/worker.js`).
