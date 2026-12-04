@@ -1,0 +1,7 @@
+name = "teostudio-ai-gateway"
+main = "worker.js"
+compatibility_date = "2026-12-04"
+
+# Configure secrets interactively:
+# wrangler secret put GPU_WORKER_URL
+# wrangler secret put GPU_WORKER_TOKEN
