@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131c">
+  <title>TeoStudio AI</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="mark">T</span><div><strong>TeoStudio AI</strong><small>Creative intelligence workspace</small></div></div>
+      <span class="status"><i></i> Starter scaffold</span>
+    </header>
+    <section class="hero">
+      <p class="eyebrow">YOUR CREATIVE WORKSPACE</p>
+      <h1>Ý tưởng thành<br><em>sản phẩm.</em></h1>
+      <p class="sub">Trò chuyện, tạo hình ảnh và hỗ trợ lập trình trong một không gian làm việc.</p>
+    </section>
+    <nav class="tabs" aria-label="AI tools">
+      <button class="tab active" data-mode="chat">AI Chat</button>
+      <button class="tab" data-mode="image">Tạo ảnh</button>
+      <button class="tab" data-mode="code">Lập trình</button>
+    </nav>
+    <section class="workspace">
+      <div id="panel-chat" class="panel">
+        <div class="panel-head"><div><b>AI Assistant</b><small>Chat endpoint scaffold</small></div><span class="chip">CHAT</span></div>
+        <div id="chat-log" class="output"><div class="welcome">Bắt đầu bằng một câu hỏi hoặc mô tả công việc của bạn.</div></div>
+        <form id="chat-form" class="composer">
+          <textarea id="chat-input" rows="2" placeholder="Nhập yêu cầu..." required></textarea>
+          <button type="submit" aria-label="Gửi">↑</button>
+        </form>
+      </div>
+      <div id="panel-image" class="panel hidden">
+        <div class="panel-head"><div><b>Image Studio</b><small>GPU image generation job</small></div><span class="chip">IMAGE</span></div>
+        <label for="image-prompt">Mô tả hình ảnh</label>
+        <textarea id="image-prompt" rows="4" placeholder="Ví dụ: anime girl, white hair, cinematic lighting..."></textarea>
+        <div class="controls"><label>Khung hình<select id="aspect"><option value="1:1">Vuông 1:1</option><option value="3:4">Dọc 3:4</option><option value="9:16">Dọc 9:16</option><option value="16:9">Ngang 16:9</option></select></label><button id="generate" class="primary">Tạo ảnh ↗</button></div>
+        <div id="image-result" class="image-result">Ảnh sẽ hiển thị tại đây sau khi kết nối GPU worker.</div>
+      </div>
+      <div id="panel-code" class="panel hidden">
+        <div class="panel-head"><div><b>Code Studio</b><small>Programming assistant module</small></div><span class="chip">CODE</span></div>
+        <p class="muted">Module lập trình dùng chung hệ thống chat orchestration, với chế độ xuất tệp riêng.</p>
+        <div class="code-preview">Lua · Python · JavaScript · HTML/CSS</div>
+      </div>
+    </section>
+    <footer>TeoStudio AI · Modular starter · Không kèm model weights</footer>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>
