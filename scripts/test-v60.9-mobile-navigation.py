@@ -5,7 +5,11 @@ front = root / 'frontend'
 # Every public page with the product list must load the same mobile catalog fix.
 for page in ('index.html', '2.html', 'share.html'):
     html = (front / page).read_text()
-    assert 'catalog-mobile-v609.css?v=60.9' in html, f'{page}: missing shared catalog CSS'
+    if page == 'index.html':
+        bundle = (front / 'assets/css/core-home-v61.css').read_text()
+        assert 'BEGIN catalog-mobile-v609.css' in bundle, f'{page}: missing shared catalog CSS from V61 bundle'
+    else:
+        assert 'catalog-mobile-v609.css?v=60.9' in html, f'{page}: missing shared catalog CSS'
 
 css = (front / 'assets/css/catalog-mobile-v609.css').read_text()
 assert '#productGrid.product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))' in css

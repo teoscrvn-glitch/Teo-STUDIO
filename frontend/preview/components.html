@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07090E">
+  <title>TeoStudio · Component Preview V61</title>
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=60.9">
+  <link rel="stylesheet" href="../assets/css/components.css?v=60.9">
+  <link rel="stylesheet" href="../assets/css/shell-v61.css?v=60.9">
+  <style>
+    body{padding:32px 18px 64px}main{width:min(100%,1000px);margin:auto;display:grid;gap:24px}.preview-head{display:grid;gap:6px;border-bottom:1px solid var(--line);padding-bottom:20px}.preview-head p{max-width:65ch}.preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.preview-block{display:grid;gap:14px;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--surface-1);min-width:0}.preview-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.preview-block h2{font-size:16px}.preview-block small{color:var(--text-3)}.preview-field{display:grid;gap:6px}.preview-field label{font-size:12px;color:var(--text-2)}.preview-progress{height:6px;border-radius:6px;background:var(--surface-3);overflow:hidden}.preview-progress span{display:block;width:68%;height:100%;background:var(--brand)}.preview-table{display:grid}.preview-table .row{gap:10px}.preview-thumb{width:36px;height:36px;border-radius:8px;background:var(--surface-3);display:grid;place-items:center;color:var(--brand)}.preview-empty{padding:20px;text-align:left;border:1px dashed var(--line-strong);border-radius:10px;color:var(--text-2)}@media(max-width:680px){body{padding:20px 12px 40px}.preview-grid{grid-template-columns:1fr}.preview-block{padding:14px}}
+  </style>
+</head>
+<body data-role="buyer">
+<main>
+  <header class="preview-head"><span class="eyebrow">TÉO STUDIO / V61 DESIGN SYSTEM</span><h1>Thư viện thành phần</h1><p>Trang kiểm tra trực quan các nút, form, trạng thái, danh sách và thành phần dùng chung. Đây là trang preview nội bộ, không gọi API và không ghi dữ liệu.</p></header>
+  <section class="preview-grid">
+    <article class="preview-block"><h2>Buttons & badges</h2><div class="preview-row"><button class="btn btn--primary">Tạo mới</button><button class="btn btn--ghost">Hủy</button><button class="btn">Tùy chọn</button><button class="btn btn--sm">Nhỏ</button></div><div class="preview-row"><span class="badge">Free</span><span class="badge badge--vip">VIP</span><span class="badge badge--ok">Hoạt động</span><span class="badge badge--warn">Chờ xử lý</span><span class="badge badge--lock">Đã khóa</span></div></article>
+    <article class="preview-block"><h2>Search & form</h2><div class="preview-field"><label for="demoSearch">Tìm kiếm tài nguyên</label><div class="search"><input class="input" id="demoSearch" placeholder="Nhập tên file hoặc mã…"></div></div><div class="preview-row"><button class="chip is-active" type="button">Tất cả</button><button class="chip" type="button">Game</button><button class="chip" type="button">Công cụ</button></div></article>
+    <article class="preview-block"><h2>Data / KPI</h2><div class="preview-row"><div class="kpi"><span class="kpi__label">Tài nguyên</span><strong class="kpi__value">1.284</strong><span class="kpi__delta">+8,2% tuần này</span></div><div class="kpi"><span class="kpi__label">Đơn chờ</span><strong class="kpi__value">12</strong><span class="kpi__delta is-down">Cần xử lý</span></div></div><div class="preview-progress"><span></span></div><small>Thanh tiến trình mẫu · 68%</small></article>
+    <article class="preview-block"><h2>Rows / navigation</h2><div class="preview-table"><div class="row"><span class="preview-thumb">TS</span><div class="row__main"><b>Resource pack V61</b><small>Được cập nhật hôm nay</small></div><span class="badge">Free</span></div><div class="row"><span class="preview-thumb">AI</span><div class="row__main"><b>TeoStudio AI Starter</b><small>12.4 MB · ZIP</small></div><span class="badge badge--vip">VIP</span></div></div></article>
+    <article class="preview-block"><h2>Empty / loading</h2><div class="preview-empty">Chưa có giao dịch. <a href="../topup.html">Nạp ví</a> để bắt đầu.</div><div class="skeleton" style="height:14px;border-radius:7px"></div><div class="skeleton" style="height:14px;width:72%;border-radius:7px"></div></article>
+    <article class="preview-block"><h2>Focus / reduced motion</h2><div class="preview-row"><button class="btn btn--primary">Tab đến tôi</button><button class="btn btn--ghost">Thao tác phụ</button></div><small>Thử Tab / Shift+Tab. Khi hệ điều hành bật Reduce Motion, chuyển động được rút ngắn.</small></article>
+  </section>
+</main>
+</body>
+</html>

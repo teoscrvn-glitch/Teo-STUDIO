@@ -23,12 +23,12 @@
   <meta name="teo-visual-version" content="v60.9-mobile-catalog-ticker-navigation">
   <meta name="teo-frontend-version" content="v60.9-mobile-catalog-ticker-navigation">
   <title>TeoStudio — Kho tài nguyên số</title>
-  <link rel="stylesheet" href="/assets/css/tokens.css?v=60.9">
-  <link rel="stylesheet" href="/assets/css/components.css?v=60.9">
-  <link rel="stylesheet" href="/assets/css/motion.css?v=60.9">
-  <link rel="stylesheet" href="/assets/css/page-home.css?v=60.9">
+  <link rel="stylesheet" href="/assets/css/core-home-v61.css?v=60.9">
+  <link rel="stylesheet" href="/assets/css/shell-v61.css?v=60.9">
+  <script defer src="/assets/js/device-v61.js?v=60.9"></script>
   <script defer src="/assets/js/motion.js?v=60.9"></script>
-<link rel="stylesheet" href="/assets/css/global-ui.css?v=60.9"><link rel="stylesheet" href="/assets/css/catalog-responsive-v608.css?v=60.9"><link rel="stylesheet" href="/assets/css/catalog-mobile-v609.css?v=60.9"><style id="teo-navigation-v609">
+  <script defer src="/assets/js/shell-v61.js?v=60.9"></script>
+<style id="teo-navigation-v609">
 #teoGlobalRankOverlay.teo-global-rank-overlay{position:fixed;inset:0;z-index:10095;display:flex;align-items:stretch;justify-content:center;padding:clamp(0px,1vw,12px);background:rgba(4,8,15,.96)}
 #teoGlobalRankOverlay[hidden]{display:none}
 #teoGlobalRankOverlay .teo-global-rank-shell{display:flex;flex-direction:column;width:min(1180px,100%);min-width:0;height:100%;overflow:hidden;border:1px solid #263247;border-radius:14px;background:#080c13;box-shadow:0 24px 80px rgba(0,0,0,.48)}
@@ -44,7 +44,7 @@ body.teo-global-rank-open{overflow:hidden;overscroll-behavior:none}
 @media(max-width:640px){#teoGlobalRankOverlay{padding:0}#teoGlobalRankOverlay .teo-global-rank-shell{border:0;border-radius:0}#teoGlobalRankOverlay .teo-global-rank-head{min-height:54px;padding-top:max(8px,env(safe-area-inset-top))}#teoGlobalRankOverlay iframe{height:calc(100% - 54px)}}
 
 </style></head>
-<body class="has-ambient" data-role="buyer">
+<body class="has-ambient" data-role="buyer" data-shell="buyer">
 <header class="site-header">
   <div class="container site-header__in">
     <button class="icon-btn mobile-menu-btn" id="menuBtn" type="button" aria-label="Mở menu" aria-controls="drawer">

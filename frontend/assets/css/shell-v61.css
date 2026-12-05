@@ -1,0 +1,172 @@
+/* TeoStudio V61 Phase A — shell and responsive presentation. Scoped to the two migrated pages. */
+body.ts-shell-enabled{--accent:var(--brand);--accent-2:var(--brand-hover);min-width:320px;background:var(--bg);color:var(--text)}
+.ts-sidebar{position:fixed;z-index:100;inset:0 auto 0 0;width:240px;display:flex;flex-direction:column;gap:18px;padding:18px 14px 14px;background:var(--surface-1);border-right:1px solid var(--line)}
+.ts-sidebar-brand{display:flex;align-items:center;gap:10px;min-height:42px;padding:2px 7px;color:var(--text)}
+.ts-sidebar-brand img{width:32px;height:32px;object-fit:contain}
+.ts-sidebar-brand span{display:grid;gap:2px;min-width:0}
+.ts-sidebar-brand b{font-size:13px;letter-spacing:.12em;font-weight:800}
+.ts-sidebar-brand small{font-size:9px;letter-spacing:.14em;color:var(--text-3)}
+.ts-sidebar-search{width:100%;min-height:40px;display:flex;align-items:center;gap:9px;padding:0 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface-2);color:var(--text-2);text-align:left;font-size:12px;cursor:pointer}
+.ts-sidebar-search .i{width:16px;height:16px;color:var(--text-3)}
+.ts-sidebar-search kbd{margin-left:auto;padding:2px 5px;border:1px solid var(--line-strong);border-radius:5px;background:var(--surface-1);color:var(--text-3);font-size:10px}
+.ts-sidebar-nav{display:grid;gap:18px;overflow:auto;min-height:0;scrollbar-width:thin}
+.ts-nav-group{display:grid;gap:3px}
+.ts-nav-label{padding:0 10px 5px;color:var(--text-3);font-size:10px;letter-spacing:.12em;font-weight:800}
+.ts-nav-link{position:relative;display:flex;align-items:center;gap:11px;min-height:40px;padding:0 10px;border-radius:8px;color:var(--text-2);font-size:13px;font-weight:600;transition:background .14s ease,color .14s ease,transform .14s ease}
+.ts-nav-link .i{width:18px;height:18px;color:var(--text-3)}
+.ts-nav-link:hover{background:var(--surface-2);color:var(--text)}
+.ts-nav-link.is-active{background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--text)}
+.ts-nav-link.is-active::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:2px;border-radius:2px;background:var(--brand)}
+.ts-nav-link.is-active .i{color:var(--brand-hover)}
+.ts-sidebar-foot{display:flex;align-items:center;gap:8px;margin-top:auto;padding:12px 8px 2px;border-top:1px solid var(--line);color:var(--text-3);font-size:10px}
+.ts-sidebar-foot small{margin-left:auto;font:11px ui-monospace,monospace;color:var(--text-2)}
+.ts-status-dot{width:6px;height:6px;border-radius:50%;background:var(--ok);flex:none}
+.ts-bottomnav{display:none}
+.ts-shell-enabled .site-header,.ts-shell-enabled .teo-account-page-top{position:sticky;top:0;z-index:80;margin-left:240px;min-height:56px;background:color-mix(in srgb,var(--surface-1) 96%,transparent);border-bottom:1px solid var(--line);}
+.ts-shell-enabled .site-header{box-shadow:none}
+.ts-shell-enabled .site-header__in{min-height:56px;width:min(100% - 36px,1200px);gap:16px}
+.ts-shell-enabled .site-brand .logo{height:30px}
+.ts-shell-enabled .site-nav{display:none}
+.ts-shell-enabled .site-header__actions{gap:7px}
+.ts-shell-enabled .header-donate{min-height:36px}
+.ts-shell-enabled .header-login,.ts-shell-enabled .header-create{min-height:36px}
+.ts-shell-enabled #mainContent,.ts-shell-enabled .teo-account-page-main,.ts-shell-enabled .site-footer{margin-left:240px}
+.ts-shell-enabled #mainContent{min-height:calc(100vh - 56px)}
+.ts-shell-enabled .container{width:min(100% - 48px,1200px)}
+.ts-shell-enabled .hero{padding:52px 0 42px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,color-mix(in srgb,var(--surface-2) 42%,transparent),transparent 72%)}
+.ts-shell-enabled .hero__grid{grid-template-columns:minmax(0,1.25fr) minmax(230px,.75fr);gap:36px}
+.ts-shell-enabled .hero-kicker{border-radius:7px;background:var(--surface-1);border-color:var(--line-strong);font-size:10px;letter-spacing:.1em}
+.ts-shell-enabled .hero h1{max-width:14ch;font-size:clamp(30px,3.3vw,48px);line-height:1.12;letter-spacing:-.04em}
+.ts-shell-enabled .hero h1 em{color:var(--brand-hover)}
+.ts-shell-enabled .hero-subtitle{max-width:54ch;font-size:15px;line-height:1.65}
+.ts-shell-enabled .hero-search{max-width:660px;margin-top:22px}
+.ts-shell-enabled .hero-search-field .input{height:48px;background:var(--surface-1);border-color:var(--line-strong);border-radius:8px;font-size:14px}
+.ts-shell-enabled .hero-search-submit{height:48px;min-width:112px;border-radius:8px;box-shadow:none;background:var(--brand);color:var(--on-accent)}
+.ts-shell-enabled .hero-tag-label{font-size:11px;color:var(--text-3)}
+.ts-shell-enabled .tag-rail .tag{border-radius:7px;min-height:34px;background:var(--surface-1);border-color:var(--line-strong);font-size:12px}
+.ts-shell-enabled .tag-rail .tag.active{background:var(--brand);color:var(--on-accent);border-color:var(--brand)}
+.ts-shell-enabled .hero-stats{gap:30px;margin-top:22px;padding-top:18px}
+.ts-shell-enabled .hero-stat b{font:600 22px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:-.04em}
+.ts-shell-enabled .hero-stat span{font-size:11px}
+.ts-shell-enabled .mascot{width:min(100%,320px)}
+.ts-shell-enabled .mascot__ring{border-style:solid;border-color:color-mix(in srgb,var(--brand) 20%,transparent)}
+.ts-shell-enabled .mascot__backdrop{border-radius:14px;background:linear-gradient(135deg,var(--surface-2),var(--surface-1));box-shadow:none}
+.ts-shell-enabled .mascot__glow{opacity:.38}
+.ts-shell-enabled .section{padding-block:40px}
+.ts-shell-enabled .section__head{margin-bottom:18px}
+.ts-shell-enabled .section__head h2{font-size:22px}
+.ts-shell-enabled .card,.ts-shell-enabled .product-card,.ts-shell-enabled .file-card{border-radius:12px;box-shadow:none}
+.ts-shell-enabled .site-footer{border-top:1px solid var(--line)}
+.ts-shell-enabled .teo-account-page-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 24px}
+.ts-shell-enabled .teo-account-page-top a{color:var(--text-2);font-size:12px}
+.ts-shell-enabled .teo-account-page-top .account-brand img{height:28px;width:auto}
+.ts-shell-enabled .teo-account-page-main{width:min(100% - 48px,1100px);padding:32px 0 48px}
+body.ts-shell-enabled.teo-account-page-mode .teo-account-page-intro{padding:0 0 18px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+body.ts-shell-enabled.teo-account-page-mode .teo-account-page-intro>span{color:var(--brand-hover);font-size:10px;letter-spacing:.13em}
+body.ts-shell-enabled.teo-account-page-mode .teo-account-page-intro h1{font-size:clamp(24px,3vw,32px);letter-spacing:-.035em}
+body.ts-shell-enabled.teo-account-page-mode .teo-account-page-intro p{color:var(--text-2);font-size:14px}
+body.ts-shell-enabled.teo-account-page-mode .teo-account-panel{border:1px solid var(--line);border-radius:14px;background:var(--surface-1);box-shadow:none}
+body.ts-shell-enabled.teo-account-page-mode .teo-modal-head{border-bottom:1px solid var(--line);background:var(--surface-2)}
+body.ts-shell-enabled.teo-account-page-mode .teo-profile{border-color:var(--line-strong);border-radius:12px;background:var(--surface-2)}
+body.ts-shell-enabled.teo-account-page-mode .teo-account-tabs button{border-radius:8px}
+body.ts-shell-enabled.teo-account-page-mode .teo-account-tabs button.active{background:color-mix(in srgb,var(--brand) 14%,transparent);color:var(--text);border-color:var(--brand)}
+body.ts-shell-enabled.teo-account-page-mode .teo-modal-body{padding:20px}
+.ts-shell-enabled :focus-visible{outline:2px solid var(--brand-hover);outline-offset:2px;box-shadow:none}
+@media (min-width:1440px){.ts-shell-enabled #mainContent .hero__grid{max-width:1240px}.ts-shell-enabled .hero{padding-top:60px}.ts-shell-enabled .section{padding-block:48px}}
+@media (min-width:768px) and (max-width:1199px) and (pointer:coarse){
+  .ts-sidebar{width:72px;padding:16px 8px}
+  .ts-sidebar-brand{justify-content:center;padding:0}
+  .ts-sidebar-brand span,.ts-sidebar-search span,.ts-sidebar-search kbd,.ts-nav-label,.ts-nav-link span,.ts-sidebar-foot span,.ts-sidebar-foot small{display:none}
+  .ts-sidebar-search{justify-content:center;padding:0}
+  .ts-nav-link{justify-content:center;padding:0}
+  .ts-nav-link .i{width:20px;height:20px}
+  .ts-shell-enabled .site-header,.ts-shell-enabled .teo-account-page-top{margin-left:72px}
+  .ts-shell-enabled #mainContent,.ts-shell-enabled .teo-account-page-main,.ts-shell-enabled .site-footer{margin-left:72px}
+  .ts-shell-enabled .container{width:min(100% - 32px,900px)}
+  .ts-shell-enabled .hero__grid{grid-template-columns:minmax(0,1fr) 220px;gap:20px}
+  .ts-shell-enabled .mascot{width:220px}
+}
+@media (max-width:767px),(hover:none) and (pointer:coarse) and (max-width:767px){
+  .ts-sidebar{display:none}
+  .ts-shell-enabled .site-header,.ts-shell-enabled .teo-account-page-top{margin-left:0;min-height:56px;padding-left:12px;padding-right:12px}
+  .ts-shell-enabled .site-header__in{width:100%;min-height:56px;gap:8px}
+  .ts-shell-enabled .site-brand .logo{height:27px}
+  .ts-shell-enabled .site-header__actions{margin-left:auto}
+  .ts-shell-enabled .header-donate,.ts-shell-enabled .header-create{display:none}
+  .ts-shell-enabled .header-login{min-height:36px;padding-inline:10px}
+  .ts-shell-enabled .mobile-menu-btn{display:inline-flex;min-width:40px;min-height:40px}
+  .ts-shell-enabled #mainContent,.ts-shell-enabled .teo-account-page-main,.ts-shell-enabled .site-footer{margin-left:0}
+  .ts-shell-enabled #mainContent{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+  .ts-shell-enabled .container{width:calc(100% - 28px)}
+  .ts-shell-enabled .hero{padding:28px 0 24px}
+  .ts-shell-enabled .hero__grid{display:block}
+  .ts-shell-enabled .hero h1{font-size:clamp(27px,8vw,34px);max-width:17ch;margin:14px 0 10px}
+  .ts-shell-enabled .hero-subtitle{font-size:14px;line-height:1.55}
+  .ts-shell-enabled .hero-search{grid-template-columns:minmax(0,1fr);gap:8px;margin:18px 0 14px}
+  .ts-shell-enabled .hero-search-submit{width:100%;height:46px}
+  .ts-shell-enabled .hero-search-field .input{height:48px}
+  .ts-shell-enabled .hero-stats{gap:16px;margin-top:18px;padding-top:14px}
+  .ts-shell-enabled .hero-stat{min-width:74px}
+  .ts-shell-enabled .hero-stat b{font-size:18px}
+  .ts-shell-enabled .mascot{display:none}
+  .ts-shell-enabled .section{padding-block:26px}
+  .ts-shell-enabled .section__head h2{font-size:19px}
+  .ts-shell-enabled .teo-account-page-top{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:8px}
+  .ts-shell-enabled .teo-account-page-top>a:first-child{font-size:11px}
+  .ts-shell-enabled .teo-account-page-top .account-brand img{height:24px}
+  .ts-shell-enabled .teo-account-page-main{width:calc(100% - 24px);padding:22px 0 calc(82px + env(safe-area-inset-bottom))}
+  body.ts-shell-enabled.teo-account-page-mode .teo-account-page-intro h1{font-size:25px}
+  body.ts-shell-enabled.teo-account-page-mode .teo-account-page-intro p{font-size:13px}
+  body.ts-shell-enabled.teo-account-page-mode .teo-account-panel{border-radius:12px}
+  body.ts-shell-enabled.teo-account-page-mode .teo-modal-body{padding:12px}
+  .ts-shell-enabled .site-footer{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  .ts-bottomnav{position:fixed;z-index:120;inset:auto 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));min-height:56px;padding:5px 8px max(5px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:color-mix(in srgb,var(--surface-1) 98%,transparent)}
+  .ts-bottomnav-link{display:grid;place-items:center;align-content:center;gap:2px;min-height:44px;border-radius:8px;color:var(--text-3);font-size:10px;font-weight:600}
+  .ts-bottomnav-link .i{width:18px;height:18px}
+  .ts-bottomnav-link.is-active{color:var(--brand-hover);background:color-mix(in srgb,var(--brand) 9%,transparent)}
+  .ts-bottomnav-link:focus-visible{outline-offset:-2px}
+}
+@media (prefers-reduced-motion:reduce){
+  .ts-shell-enabled *, .ts-shell-enabled *::before,.ts-shell-enabled *::after{scroll-behavior:auto;transition-duration:80ms;animation-duration:80ms;animation-iteration-count:1}
+}
+@media (prefers-contrast:more){.ts-sidebar,.ts-bottomnav,.ts-nav-link,.ts-sidebar-search{border-color:var(--text-3)}.ts-nav-link.is-active{outline:1px solid var(--brand-hover)}}
+@media (forced-colors:active){.ts-nav-link.is-active{outline:2px solid Highlight}.ts-status-dot{background:Highlight}}
+
+/* Android phone browser in Desktop-site mode: classify by physical screen width and retain app-like navigation. */
+@media (min-width:768px) and (max-width:1024px) and (pointer:coarse){
+  html[data-device="mobile"] .ts-sidebar{display:none}
+  html[data-device="mobile"] .ts-shell-enabled .site-header,html[data-device="mobile"] .ts-shell-enabled .teo-account-page-top{margin-left:0}
+  html[data-device="mobile"] .ts-shell-enabled #mainContent,html[data-device="mobile"] .ts-shell-enabled .teo-account-page-main,html[data-device="mobile"] .ts-shell-enabled .site-footer{margin-left:0}
+  html[data-device="mobile"] .ts-shell-enabled #mainContent{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+  html[data-device="mobile"] .ts-shell-enabled .container{width:min(100% - 28px,720px)}
+  html[data-device="mobile"] .ts-shell-enabled .hero__grid{display:block}
+  html[data-device="mobile"] .ts-shell-enabled .mascot{display:none}
+  html[data-device="mobile"] .ts-bottomnav{display:grid}
+  html[data-device="mobile"] .ts-shell-enabled .site-header__in{width:100%;min-height:56px;gap:8px}
+  html[data-device="mobile"] .ts-shell-enabled .site-brand .logo{height:27px}
+  html[data-device="mobile"] .ts-shell-enabled .header-donate,html[data-device="mobile"] .ts-shell-enabled .header-create{display:none}
+  html[data-device="mobile"] .ts-shell-enabled .header-login{min-height:36px;padding-inline:10px}
+  html[data-device="mobile"] .ts-shell-enabled .mobile-menu-btn{display:inline-flex;min-width:40px;min-height:40px}
+  html[data-device="mobile"] .ts-shell-enabled .hero{padding:28px 0 24px}
+  html[data-device="mobile"] .ts-shell-enabled .hero h1{font-size:clamp(27px,8vw,34px);max-width:17ch;margin:14px 0 10px}
+  html[data-device="mobile"] .ts-shell-enabled .hero-subtitle{font-size:14px;line-height:1.55}
+  html[data-device="mobile"] .ts-shell-enabled .hero-search{grid-template-columns:minmax(0,1fr);gap:8px;margin:18px 0 14px}
+  html[data-device="mobile"] .ts-shell-enabled .hero-search-submit{width:100%;height:46px}
+  html[data-device="mobile"] .ts-shell-enabled .hero-search-field .input{height:48px}
+  html[data-device="mobile"] .ts-shell-enabled .teo-account-page-main{width:min(100% - 24px,720px);padding:22px 0 calc(82px + env(safe-area-inset-bottom))}
+  html[data-device="mobile"] .ts-shell-enabled .teo-account-page-top{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:8px}
+  html[data-device="mobile"] .ts-shell-enabled .site-footer{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+}
+
+body.ts-shell-enabled.teo-account-page-mode .teo-account-page-intro{background:transparent}
+body.ts-shell-enabled.teo-account-page-mode .teo-ai-consent-card{border:1px solid var(--line-strong);border-radius:12px;background:var(--surface-2)}
+body.ts-shell-enabled.teo-account-page-mode .teo-ai-consent-row input{accent-color:var(--brand)}
+body.ts-shell-enabled.teo-account-page-mode input,body.ts-shell-enabled.teo-account-page-mode select,body.ts-shell-enabled.teo-account-page-mode textarea{border-color:var(--line-strong);background:var(--surface-1);color:var(--text)}
+body.ts-shell-enabled.teo-account-page-mode .teo-account-tabs button{min-height:44px}
+@media (min-width:768px) and (max-width:1199px) and (pointer:coarse){.ts-nav-link{min-height:44px}}
+
+.ts-shell-enabled .btn--primary{border-color:var(--brand);background:var(--brand);color:var(--on-accent);box-shadow:none}
+.ts-shell-enabled .btn--primary:hover{background:var(--brand-hover);border-color:var(--brand-hover)}
+.ts-shell-enabled .btn--vip{background:var(--gold);border-color:var(--gold);box-shadow:none}
+.ts-shell-enabled .mascot__glow{display:none}
+.ts-shell-enabled .mascot__image-frame,.ts-shell-enabled .float-chip{box-shadow:none}

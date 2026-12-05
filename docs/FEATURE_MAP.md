@@ -33,3 +33,34 @@ The two migrated pages now load a generated foundation bundle, the existing comm
 - The Parity Kit feature checker passes against `feature-baseline.json`.
 - Existing DOM IDs, forms, form fields, and event handlers were not rewritten in the two migrated page documents or their business-logic scripts.
 - No Worker routes, D1 schema/data, authentication, payment, Link4M/BumX, SePay, or Telegram logic was intentionally changed. Worker `BUILD_VERSION` changes only to identify the frontend release.
+
+## TeoStudio V61 — Phase A (Shell + nền giao diện)
+
+### Routes migrated
+
+- `frontend/index.html` — public catalog home
+- `frontend/account.html` — unified account page
+
+### Presentation changes
+
+| Capability / hook | Contract retained | Phase A presentation |
+|---|---|---|
+| Home page navigation | Existing header links, `#menuBtn`, `#drawer`, `#drawerBackdrop`, `#drawerClose` | 240px desktop sidebar; 72px tablet rail; 4-item mobile bottom navigation |
+| Home catalog search | `#searchInput`, `#tagRail`, `#subTagRail`, existing search/filter handlers | Sidebar search action and `/` / `Ctrl/⌘+K` focus the existing search field |
+| Home catalog and dialogs | Existing IDs for `#productGrid`, notice, donate, notification, comment and toast components | Existing page content is retained; shell changes only its navigation/layout layer |
+| Account hub | `#teoAccountMount`, `account.js`, account token/session and tab query handling | Shared desktop/tablet/mobile shell; account page CSS sequence is bundled without dropping its source styles |
+| Device adaptation | No feature is hidden based on detected OS | `data-device` and `data-os` are layout hints; touch/Android desktop-site layouts retain all links |
+| Motion/accessibility | Existing `motion.js`, reduced-motion and performance guard remain wired | Shell uses short transform/opacity transitions, visible focus treatment and safe-area spacing |
+
+### CSS request budget
+
+- `index.html`: 7 original stylesheets bundled in order into `core-home-v61.css`, plus `shell-v61.css` — 2 stylesheet requests.
+- `account.html`: 14 original stylesheets bundled in order into `core-account-v61.css`, plus `shell-v61.css` — 2 stylesheet requests.
+- Generated bundles are built by `scripts/build-v61-phaseA-css.mjs`; original source stylesheets remain in place for rollback and later migrations.
+- `detail-foundation.css` was regenerated from its existing sources after the shared token values changed.
+
+### Integrity and remaining work
+
+- Existing DOM hooks, `account.js`, `main-v604.js`, configuration, and their API contracts remain in place.
+- No Worker, D1 schema/migration, auth/session, payment, SePay, card exchange, Link4M/BumX, Telegram, or AI backend code was changed in Phase A.
+- `check-feature-parity.mjs` passes; browser/device and live-backend behavior are not proven by that static checker.

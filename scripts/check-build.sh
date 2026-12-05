@@ -140,3 +140,6 @@ node scripts/test-redesign-step0.mjs
 node scripts/sync-build-id.mjs --check
 echo '[41/41] V60.9 mobile catalog, recent-sales ticker and stable navigation regression'
 python3 scripts/test-v60.9-mobile-navigation.py
+
+echo '[42/42] V61 Phase A responsive shell, CSS bundles and feature-preservation checks'
+node scripts/test-v61-phaseA.mjs

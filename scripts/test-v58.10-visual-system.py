@@ -21,10 +21,17 @@ assert htmls, 'no frontend HTML pages found'
 for p in htmls:
     s=p.read_text()
     if p.name == 'index.html':
-        # Homepage is migrated to the approved redesign kit; do not reintroduce the legacy visual stylesheet.
-        for asset in ['tokens.css?v=60.9', 'components.css?v=60.9', 'motion.css?v=60.9', 'page-home.css?v=60.9']:
-            assert asset in s, f'index.html missing redesigned asset: {asset}'
+        # Homepage is migrated to the V61 bundle; preserve foundation source order in the bundle.
+        assert 'core-home-v61.css?v=60.9' in s and 'shell-v61.css?v=60.9' in s, 'index.html missing V61 page bundle/shell'
+        bundle=(front/'assets/css/core-home-v61.css').read_text()
+        for asset in ['BEGIN tokens.css', 'BEGIN components.css', 'BEGIN motion.css', 'BEGIN page-home.css']:
+            assert asset in bundle, f'home CSS bundle missing {asset}'
         assert 'teo-visual-system.css?v=60.9' not in s and 'teo-visual-system.js?v=60.9' not in s, 'index.html must not load legacy visual system after migration'
+    elif p.name == 'account.html':
+        # Account migration bundles its prior CSS sequence without dropping page skins.
+        assert 'core-account-v61.css?v=60.9' in s and 'shell-v61.css?v=60.9' in s, 'account.html missing V61 page bundle/shell'
+        bundle=(front/'assets/css/core-account-v61.css').read_text()
+        assert 'BEGIN teo-visual-system.css' in bundle and 'teo-visual-system.js?v=60.9' in s, 'account visual system must remain wired after bundling'
     elif p.name in {'detail.html', 'product-detail-view.html'}:
         # Step 2 migration: new page-specific design replaces legacy visual CSS.
         for asset in ['detail-foundation.css?v=60.9', 'membership-commerce.css?v=60.9', 'page-detail.css?v=60.9']:

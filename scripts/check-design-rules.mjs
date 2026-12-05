@@ -11,7 +11,7 @@ const files = [];
   for (const n of readdirSync(d)) {
     if (n === 'node_modules' || n === 'archive' || n.startsWith('.')) continue;
     // Generated detail bundle duplicates source CSS; lint its source files, not the compiled duplicate.
-    if (n === 'detail-foundation.css') continue;
+    if (['detail-foundation.css','core-home-v61.css','core-account-v61.css'].includes(n)) continue; // Generated bundles duplicate linted source CSS.
     const p = join(d, n); const s = statSync(p);
     s.isDirectory() ? walk(p) : extname(p) === '.css' && files.push(p);
   }

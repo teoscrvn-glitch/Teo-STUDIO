@@ -9,8 +9,14 @@ assert.ok(config.includes(`BUILD_VERSION:'${version}'`));
 for(const page of ['index.html','2.html','admin.html','tenant-admin.html','seller.html','share.html','rankings.html','account.html']){
  const html=fs.readFileSync(`frontend/${page}`,'utf8');
  if(page==='index.html'){
-  for(const asset of ['tokens.css?v=60.9','components.css?v=60.9','motion.css?v=60.9','page-home.css?v=60.9']) assert.ok(html.includes(asset),`index.html: missing redesigned asset ${asset}`);
+  for(const asset of ['core-home-v61.css?v=60.9','shell-v61.css?v=60.9']) assert.ok(html.includes(asset),`index.html: missing Phase A bundle ${asset}`);
+  const bundle=fs.readFileSync('frontend/assets/css/core-home-v61.css','utf8');
+  for(const asset of ['BEGIN tokens.css','BEGIN components.css','BEGIN motion.css','BEGIN page-home.css']) assert.ok(bundle.includes(asset),`index CSS bundle missing ${asset}`);
   assert.ok(!html.includes('performance-guard.css?v=60.9'),'index.html: legacy performance CSS must not be reloaded');
+ }else if(page==='account.html'){
+  assert.ok(html.includes('core-account-v61.css?v=60.9'),'account.html: account bundle missing');
+  const bundle=fs.readFileSync('frontend/assets/css/core-account-v61.css','utf8');
+  assert.ok(bundle.includes('BEGIN performance-guard.css'),'account CSS bundle must retain performance guard');
  }else assert.ok(html.includes('performance-guard.css?v=60.9'),`${page}: performance CSS missing`);
  assert.ok(html.includes('performance-guard.js?v=60.9'),`${page}: performance JS missing`);
 }
