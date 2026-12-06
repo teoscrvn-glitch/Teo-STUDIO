@@ -170,3 +170,25 @@ body.ts-shell-enabled.teo-account-page-mode .teo-account-tabs button{min-height:
 .ts-shell-enabled .btn--vip{background:var(--gold);border-color:var(--gold);box-shadow:none}
 .ts-shell-enabled .mascot__glow{display:none}
 .ts-shell-enabled .mascot__image-frame,.ts-shell-enabled .float-chip{box-shadow:none}
+
+/* Physical touch Android devices: keep the navigation out of the content column in Desktop-site mode. */
+@media (min-width:768px) and (max-width:1024px) and (pointer:coarse) and (hover:none){
+  html[data-os="android"] .ts-sidebar{display:none}
+  html[data-os="android"] .ts-shell-enabled .site-header,html[data-os="android"] .ts-shell-enabled .teo-account-page-top{margin-left:0}
+  html[data-os="android"] .ts-shell-enabled #mainContent,html[data-os="android"] .ts-shell-enabled .teo-account-page-main,html[data-os="android"] .ts-shell-enabled .site-footer{margin-left:0}
+  html[data-os="android"] .ts-shell-enabled .container{width:min(100% - 28px,720px)}
+  html[data-os="android"] .ts-bottomnav{display:grid}
+}
+
+/* Android Chrome Desktop-site uses a wide CSS viewport despite a phone screen.
+   Key on the detected OS as well as viewport: never leave the fixed rail over content. */
+@media (max-width:1024px){
+  html[data-os="android"] .ts-sidebar{display:none}
+  html[data-os="android"] .ts-shell-enabled .site-header,
+  html[data-os="android"] .ts-shell-enabled .teo-account-page-top,
+  html[data-os="android"] .ts-shell-enabled #mainContent,
+  html[data-os="android"] .ts-shell-enabled .teo-account-page-main,
+  html[data-os="android"] .ts-shell-enabled .site-footer{margin-left:0}
+  html[data-os="android"] .ts-shell-enabled .container{width:min(100% - 28px,720px)}
+  html[data-os="android"] .ts-bottomnav{display:grid}
+}

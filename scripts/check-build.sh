@@ -143,3 +143,5 @@ python3 scripts/test-v60.9-mobile-navigation.py
 
 echo '[42/42] V61 Phase A responsive shell, CSS bundles and feature-preservation checks'
 node scripts/test-v61-phaseA.mjs
+echo '[43/43] V61 shortlink campaign, VIP gate, timed tasks and file-editor regression'
+node scripts/test-v61-shortlink-campaign.mjs

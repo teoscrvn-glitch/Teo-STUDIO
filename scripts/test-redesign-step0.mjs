@@ -33,7 +33,7 @@ assert.equal(manifest.display, 'standalone');
 for (const icon of manifest.icons) exists(`frontend${icon.src}`.replace('frontend/', 'frontend/'));
 
 const pages = fs.readdirSync(path.join(root, 'frontend')).filter((f) => f.endsWith('.html'));
-assert.equal(pages.length, 26, 'Expected all 26 frontend pages to carry shared brand metadata');
+assert.equal(pages.length, 27, 'Expected all 27 frontend pages to carry shared brand metadata');
 for (const file of pages) {
   const html = read(`frontend/${file}`);
   assert.ok(html.includes('/assets/brand/favicon.svg'), `${file}: SVG favicon missing`);

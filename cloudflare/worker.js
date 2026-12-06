@@ -200,6 +200,26 @@ async function ensureSchema(e){
     await e.DB.prepare(`CREATE TABLE IF NOT EXISTS view_daily (day TEXT NOT NULL,kind TEXT NOT NULL,product_id TEXT NOT NULL DEFAULT '',views INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(day,kind,product_id))`).run();
     await e.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_view_daily_day ON view_daily(day)`).run();
     await e.DB.prepare(`CREATE TABLE IF NOT EXISTS view_referrers_daily(day TEXT NOT NULL,kind TEXT NOT NULL,product_id TEXT NOT NULL DEFAULT '',domain TEXT NOT NULL,views INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(day,kind,product_id,domain))`).run();
+    // V61.1 shortlink campaigns: isolated from Note records and additive only.
+    await e.DB.prepare(`CREATE TABLE IF NOT EXISTS shortlink_campaigns (
+      scope TEXT NOT NULL CHECK(scope IN ('main','tenant')), tenant_id TEXT NOT NULL DEFAULT '', product_id TEXT NOT NULL,
+      title TEXT NOT NULL DEFAULT 'Vượt link TeoStudio', subtitle TEXT NOT NULL DEFAULT '',
+      finish_label TEXT NOT NULL DEFAULT 'Nhận file', final_url TEXT NOT NULL DEFAULT '',
+      steps_json TEXT NOT NULL DEFAULT '[]', enabled INTEGER NOT NULL DEFAULT 0,
+      created_at_ms INTEGER NOT NULL, updated_at_ms INTEGER NOT NULL,
+      PRIMARY KEY(scope,tenant_id,product_id)
+    )`).run();
+    await e.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_shortlink_campaign_enabled ON shortlink_campaigns(scope,tenant_id,enabled,updated_at_ms)`).run();
+    await e.DB.prepare(`CREATE TABLE IF NOT EXISTS shortlink_progress (
+      id TEXT PRIMARY KEY, scope TEXT NOT NULL, tenant_id TEXT NOT NULL DEFAULT '', product_id TEXT NOT NULL,
+      visitor_hash TEXT NOT NULL, step_index INTEGER NOT NULL DEFAULT 0, opened_step INTEGER NOT NULL DEFAULT -1,
+      opened_at_ms INTEGER DEFAULT NULL, ticket_hash TEXT DEFAULT NULL, ticket_expires_ms INTEGER DEFAULT NULL,
+      ticket_used_at_ms INTEGER DEFAULT NULL, status TEXT NOT NULL DEFAULT 'active',
+      created_at_ms INTEGER NOT NULL, updated_at_ms INTEGER NOT NULL,
+      UNIQUE(scope,tenant_id,product_id,visitor_hash)
+    )`).run();
+    await e.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_shortlink_progress_ticket ON shortlink_progress(ticket_hash,ticket_expires_ms)`).run();
+    await e.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_shortlink_progress_expiry ON shortlink_progress(updated_at_ms)`).run();
     await e.DB.prepare(`CREATE TABLE IF NOT EXISTS product_payment_orders (
       id TEXT PRIMARY KEY, product_id TEXT NOT NULL, payment_code TEXT NOT NULL UNIQUE,
       amount_vnd INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'pending', transaction_id TEXT UNIQUE,
@@ -226,6 +246,7 @@ async function ensureSchema(e){
     await addColumnSafe(e,'products','gallery_json',"TEXT DEFAULT '[]'");
     await addColumnSafe(e,'products','preview_video_url',"TEXT DEFAULT ''");
     await addColumnSafe(e,'products','ad_enabled','INTEGER DEFAULT 0');
+    await addColumnSafe(e,'products','shortlink_enabled','INTEGER NOT NULL DEFAULT 0');
     await addColumnSafe(e,'products','free_buttons_json',"TEXT DEFAULT '[]'");
     await addColumnSafe(e,'comments','image','TEXT');
     await addColumnSafe(e,'comments','created_at','TEXT');
@@ -1534,6 +1555,7 @@ async function ensureTenantSchema(e){
     await tenantAddColumn(e,'tenant_products','gallery_json',"TEXT DEFAULT '[]'");
     await tenantAddColumn(e,'tenant_products','preview_video_url',"TEXT DEFAULT ''");
     await tenantAddColumn(e,'tenant_products','ad_enabled','INTEGER DEFAULT 0');
+    await tenantAddColumn(e,'tenant_products','shortlink_enabled','INTEGER NOT NULL DEFAULT 0');
     await tenantAddColumn(e,'tenant_products','free_buttons_json',"TEXT DEFAULT '[]'");
     await tenantAddColumn(e,'tenant_products','note_id','TEXT DEFAULT NULL');
     await tenantAddColumn(e,'tenant_products','key_mode',"TEXT DEFAULT 'none'");
@@ -2671,7 +2693,7 @@ async function handleTenantPublic(r,e){
     const mode=['free_or_unlock','free','unlock','paid','both'].includes(storedMode)?storedMode:(Number(p.sale_enabled)===1?'paid':'free');
     const paid=['paid','both'].includes(mode)&&price>=1000;
     const pub={...p,...normalizeProductMedia(p),download_link:safeHttpUrl(p.download_link,10000),original_link:safeHttpUrl(p.original_link,10000),thumb:p.thumb?safeImageValue(p.thumb,1500000):'',product_mode:mode,price_vnd:price,sale_enabled:paid?1:0,note_id:clean(p.note_id||'',100),key_mode:['pool','fixed'].includes(String(p.key_mode||''))?String(p.key_mode):'none',fixed_key_set:!!String(p.fixed_key_ciphertext||'')};
-    if(String(t.plan_type||'paid')==='free'){pub.gallery_json='[]';pub.preview_video_url='';pub.ad_enabled=0;pub.free_buttons_json='[]'}
+    if(String(t.plan_type||'paid')==='free'){pub.gallery_json='[]';pub.preview_video_url='';pub.ad_enabled=0;pub.shortlink_enabled=0;pub.free_buttons_json='[]'}
     delete pub.fixed_key_hash;delete pub.fixed_key_ciphertext;
     const productBuyer=await buyerFromRequest(r,e).catch(()=>null),memberAccess=Number(p.member_only)===1&&productBuyer?await buyerHasActiveTenantMembership(e,t.id,productBuyer.id):false;
     pub.member_only=Number(p.member_only)===1?1:0;pub.member_locked=pub.member_only===1&&!memberAccess;
@@ -2737,6 +2759,17 @@ async function handleTenantAdmin(r,e){
   if(status==='locked')return J({ok:false,error:'TENANT_LOCKED'},403);
   if(status==='expired'&&!(String(t.plan_type||'paid')==='free'&&Number(t.free_admin_unlocked)!==1))return J({ok:false,error:'TENANT_EXPIRED'},403);
   const u=new URL(r.url),p=u.pathname;
+
+  if(p==='/api/tenant/shortlinks'&&r.method==='GET'){
+    if(String(t.plan_type||'paid')==='free')return J({ok:false,error:'VIP_REQUIRED',message:'Rút gọn link chỉ dành cho Studio VIP.'},403);
+    return J({ok:true,items:await shortlinkCampaignList(e,'tenant',t)});
+  }
+  const tenantShortlinkMatch=p.match(/^\/api\/tenant\/shortlinks\/([^/]+)$/);
+  if(tenantShortlinkMatch&&r.method==='PUT'){
+    if(String(t.plan_type||'paid')==='free')return J({ok:false,error:'VIP_REQUIRED',message:'Rút gọn link chỉ dành cho Studio VIP.'},403);
+    const result=await saveShortlinkCampaign(e,'tenant',t,decodeURIComponent(tenantShortlinkMatch[1]),await r.json().catch(()=>({})));
+    if(result.error)return J({ok:false,...result},result.error==='PRODUCT_NOT_FOUND'?404:400);return J(result);
+  }
 
   if(p==='/api/tenant/support/reports'&&(r.method==='GET'||r.method==='PUT')){
     await ensureV55Schema(e);
@@ -2922,6 +2955,7 @@ Kết nối Telegram hoạt động bình thường.`);
       const b=await r.json().catch(()=>({}));
       if(Object.keys(b).length===1&&(typeof b.ad_enabled==='boolean'||[0,1].includes(Number(b.ad_enabled)))){if(String(t.plan_type||'paid')==='free')return J({ok:false,error:'VIP_REQUIRED',message:'Quảng cáo theo file chỉ dành cho Studio VIP.'},403);const on=b.ad_enabled===true||Number(b.ad_enabled)===1,k=tenantInSql(t);await e.DB.prepare(`UPDATE tenant_products SET ad_enabled=?,updated_at=datetime('now') WHERE ${k.clause} AND id=?`).bind(on?1:0,...k.vals,id).run();return J({ok:true,ad_enabled:on?1:0})}
       let media;try{media=normalizeProductMedia(b)}catch(err){return J({ok:false,error:String(err.message||err)},400)}
+      
       const freeTenant=String(t.plan_type||'paid')==='free';
       if(freeTenant&&(media.ad_enabled||media.gallery_json!=='[]'||media.preview_video_url||media.free_buttons_json!=='[]'))return J({ok:false,error:'VIP_REQUIRED',message:'Thư viện ảnh, video, quảng cáo và chuỗi nút Free chỉ dành cho Studio VIP.'},403);
       // Do not erase premium media when a Studio is temporarily on the Free plan.
@@ -2981,7 +3015,7 @@ Kết nối Telegram hoạt động bình thường.`);
   let tc=p.match(/^\/api\/tenant\/comments\/([^/]+)$/);
   if(tc){const id=decodeURIComponent(tc[1]);if(r.method==='DELETE'){{const k=tenantInSql(t);await e.DB.prepare(`DELETE FROM tenant_comments WHERE ${k.clause} AND id=?`).bind(...k.vals,id).run()};return J({ok:true})}if(r.method==='PUT'){const b=await r.json().catch(()=>({}));if(typeof b.visible!=='boolean')return J({ok:false,error:'VISIBLE_REQUIRED'},400);{const k=tenantInSql(t);await e.DB.prepare(`UPDATE tenant_comments SET visible=? WHERE ${k.clause} AND id=?`).bind(b.visible?1:0,...k.vals,id).run()};await tenantLog(e,t.id,t.id,b.visible?'comment_show':'comment_hide',id);return J({ok:true,visible:b.visible})}}
   if(p==='/api/tenant/settings'&&r.method==='GET')return J({ok:true,settings:await tenantSettings(e,t)});
-  if(p==='/api/tenant/settings'&&r.method==='PUT'){const b=await r.json().catch(()=>({}));const keys=tenantKeyValues(t);for(const [k,v0] of Object.entries(b)){if(!['siteName','studio','heroTitle','heroText','avatar','heroBackground','avatarVideoUrl','groupLink','adminContact','announcementEnabled','announcementTitle','announcementText','donateTitle','donateText','donateQr','adText','adLink','socialTikTokUrl','socialYoutubeUrl','socialTikTokMeta','socialYoutubeMeta','themeConfig','backgroundMusicUrl','communityBoxes'].includes(k))continue;let v=v0;if(k==='communityBoxes')v=normalizeCommunityBoxes(v0);if(k==='backgroundMusicUrl'&&v0&&!/^https:\/\//i.test(String(v0)))return J({ok:false,error:'HTTPS_REQUIRED',field:k,message:'Nhạc nền cần liên kết HTTPS.'},400);if(['groupLink','adminContact','avatarVideoUrl','adLink','socialTikTokUrl','socialYoutubeUrl','backgroundMusicUrl'].includes(k)){v=safeOptionalLink(v0,4000);if(v0&&v0!=='#'&&!v)return J({ok:false,error:'INVALID_SETTING_URL',field:k,message:'Liên kết phải bắt đầu bằng http:// hoặc https://.'},400)}if(['avatar','donateQr'].includes(k)&&v0){v=safeImageValue(v0,1500000);if(!v)return J({ok:false,error:'INVALID_IMAGE',field:k},400)}for(const tid of keys){await e.DB.prepare('INSERT INTO tenant_settings(tenant_id,key,value) VALUES(?,?,?) ON CONFLICT(tenant_id,key) DO UPDATE SET value=excluded.value').bind(tid,k,JSON.stringify(v)).run()}}return J({ok:true})}
+  if(p==='/api/tenant/settings'&&r.method==='PUT'){const b=await r.json().catch(()=>({}));if(Object.prototype.hasOwnProperty.call(b,'themeConfig')&&String(t.plan_type||'paid')==='free')return J({ok:false,error:'VIP_REQUIRED',message:'Tùy chỉnh giao diện mới chỉ dành cho Studio VIP.'},403);const keys=tenantKeyValues(t);for(const [k,v0] of Object.entries(b)){if(!['siteName','studio','heroTitle','heroText','avatar','heroBackground','avatarVideoUrl','groupLink','adminContact','announcementEnabled','announcementTitle','announcementText','donateTitle','donateText','donateQr','adText','adLink','socialTikTokUrl','socialYoutubeUrl','socialTikTokMeta','socialYoutubeMeta','themeConfig','backgroundMusicUrl','communityBoxes'].includes(k))continue;let v=v0;if(k==='communityBoxes')v=normalizeCommunityBoxes(v0);if(k==='backgroundMusicUrl'&&v0&&!/^https:\/\//i.test(String(v0)))return J({ok:false,error:'HTTPS_REQUIRED',field:k,message:'Nhạc nền cần liên kết HTTPS.'},400);if(['groupLink','adminContact','avatarVideoUrl','adLink','socialTikTokUrl','socialYoutubeUrl','backgroundMusicUrl'].includes(k)){v=safeOptionalLink(v0,4000);if(v0&&v0!=='#'&&!v)return J({ok:false,error:'INVALID_SETTING_URL',field:k,message:'Liên kết phải bắt đầu bằng http:// hoặc https://.'},400)}if(['avatar','donateQr'].includes(k)&&v0){v=safeImageValue(v0,1500000);if(!v)return J({ok:false,error:'INVALID_IMAGE',field:k},400)}for(const tid of keys){await e.DB.prepare('INSERT INTO tenant_settings(tenant_id,key,value) VALUES(?,?,?) ON CONFLICT(tenant_id,key) DO UPDATE SET value=excluded.value').bind(tid,k,JSON.stringify(v)).run()}}return J({ok:true})}
   if(p==='/api/tenant/confirm-status'&&r.method==='GET'){
     const cols=(await e.DB.prepare('PRAGMA table_info(tenant_accounts)').all()).results||[];const names=new Set(cols.map(x=>x.name));
     const where=[],vals=[];for(const col of ['id','tenant_id','slug']){if(!names.has(col))continue;where.push(`${col} IN (${tenantKeyValues(t).map(()=>'?').join(',')})`);vals.push(...tenantKeyValues(t))}
@@ -3237,6 +3271,142 @@ async function bumpView(e,kind,productId='',source=''){
   await e.DB.prepare(`INSERT INTO view_daily(day,kind,product_id,views) VALUES(?,?,?,1) ON CONFLICT(day,kind,product_id) DO UPDATE SET views=views+1`).bind(day,kind,productId).run();
   const domain=safeReferrerDomain(source);if(domain){try{await e.DB.prepare(`INSERT INTO view_referrers_daily(day,kind,product_id,domain,views) VALUES(?,?,?,?,1) ON CONFLICT(day,kind,product_id,domain) DO UPDATE SET views=views+1`).bind(day,kind,productId,domain).run()}catch{}}
   if(kind==='product'&&productId)await e.DB.prepare('UPDATE products SET views=COALESCE(views,0)+1 WHERE id=?').bind(productId).run();
+}
+function normalizeShortlinkSteps(input){
+  let raw=input;if(typeof raw==='string'){try{raw=JSON.parse(raw||'[]')}catch{throw new Error('INVALID_SHORTLINK_STEPS')}}
+  if(!Array.isArray(raw))throw new Error('INVALID_SHORTLINK_STEPS');
+  if(raw.length>500)throw new Error('SHORTLINK_TOO_MANY_STEPS');
+  const steps=[];
+  for(const item of raw){const label=clean(item?.label||'',80),url=safeHttpUrl(item?.url||'',2000);if(!label||!url)throw new Error('SHORTLINK_INVALID_STEP');steps.push({label,url})}
+  return steps;
+}
+function normalizeShortlinkCampaignInput(b={}){
+  const enabled=b.enabled===true||Number(b.enabled)===1;
+  const title=clean(b.title||'Vượt link TeoStudio',140)||'Vượt link TeoStudio';
+  const subtitle=clean(b.subtitle||'Hoàn thành các nhiệm vụ để nhận file.',260);
+  const finishLabel=clean(b.finishLabel||b.finish_label||'Nhận file',60)||'Nhận file';
+  const finalRaw=String(b.finalUrl??b.final_url??'').trim(),finalUrl=safeHttpUrl(finalRaw,4000);
+  if(finalRaw&&!finalUrl)throw new Error('SHORTLINK_INVALID_FINAL_URL');
+  const steps=normalizeShortlinkSteps(b.steps??b.steps_json??[]);
+  if(enabled&&(!steps.length||!finalUrl))throw new Error('SHORTLINK_CONFIG_REQUIRED');
+  return {enabled,title,subtitle,finishLabel,finalUrl,steps,steps_json:JSON.stringify(steps)};
+}
+async function shortlinkCampaignList(e,scope,tenant=null){
+  if(scope==='main'){
+    const rows=(await e.DB.prepare(`SELECT p.id,p.title,p.game,p.thumb,p.views,p.visible,p.ad_enabled,c.title AS campaign_title,c.subtitle AS campaign_subtitle,c.finish_label,c.final_url,c.steps_json,c.enabled AS campaign_enabled FROM products p LEFT JOIN shortlink_campaigns c ON c.scope='main' AND c.tenant_id='' AND c.product_id=p.id ORDER BY p.updated_at DESC LIMIT 500`).all()).results||[];
+    return rows.map(x=>({...x,campaign:x.campaign_enabled===null?null:{enabled:Number(x.campaign_enabled)===1,title:x.campaign_title,subtitle:x.campaign_subtitle,finishLabel:x.finish_label,finalUrl:x.final_url,steps:parseJsonArray(x.steps_json)}}));
+  }
+  const k=tenantInSql(tenant),rows=(await e.DB.prepare(`SELECT p.id,p.title,p.game,p.thumb,p.views,p.visible,p.ad_enabled,c.title AS campaign_title,c.subtitle AS campaign_subtitle,c.finish_label,c.final_url,c.steps_json,c.enabled AS campaign_enabled FROM tenant_products p LEFT JOIN shortlink_campaigns c ON c.scope='tenant' AND c.tenant_id=? AND c.product_id=p.id WHERE ${k.clause} ORDER BY p.updated_at DESC LIMIT 500`).bind(String(tenant.id),...k.vals).all()).results||[];
+  return rows.map(x=>({...x,campaign:x.campaign_enabled===null?null:{enabled:Number(x.campaign_enabled)===1,title:x.campaign_title,subtitle:x.campaign_subtitle,finishLabel:x.finish_label,finalUrl:x.final_url,steps:parseJsonArray(x.steps_json)}}));
+}
+async function saveShortlinkCampaign(e,scope,tenant,productId,input){
+  const d=normalizeShortlinkCampaignInput(input),now=Date.now();
+  if(scope==='main'){
+    const product=await e.DB.prepare('SELECT id,sale_mode,download_link,visible FROM products WHERE id=? LIMIT 1').bind(productId).first();
+    if(!product)return {error:'PRODUCT_NOT_FOUND'};
+    if(d.enabled&&String(product.sale_mode||'free')==='paid')return {error:'SHORTLINK_PAID_ONLY',message:'File chỉ mua không thể bật luồng vượt link miễn phí.'};
+    if(d.enabled&&!safeHttpUrl(d.finalUrl,4000))return {error:'SHORTLINK_CONFIG_REQUIRED',message:'Cần nhập link cuối cùng sau khi hoàn thành nhiệm vụ.'};
+    await e.DB.prepare(`INSERT INTO shortlink_campaigns(scope,tenant_id,product_id,title,subtitle,finish_label,final_url,steps_json,enabled,created_at_ms,updated_at_ms) VALUES('main','',?,?,?,?,?,?,?,?,?) ON CONFLICT(scope,tenant_id,product_id) DO UPDATE SET title=excluded.title,subtitle=excluded.subtitle,finish_label=excluded.finish_label,final_url=excluded.final_url,steps_json=excluded.steps_json,enabled=excluded.enabled,updated_at_ms=excluded.updated_at_ms`).bind(productId,d.title,d.subtitle,d.finishLabel,d.finalUrl,d.steps_json,d.enabled?1:0,now,now).run();
+    await e.DB.prepare("UPDATE products SET shortlink_enabled=?,updated_at=datetime('now') WHERE id=?").bind(d.enabled?1:0,productId).run();
+    // Keep the legacy ad_enabled setting untouched.
+    return {ok:true,enabled:d.enabled};
+  }
+  if(String(tenant?.plan_type||'paid')==='free')return {error:'VIP_REQUIRED',message:'Rút gọn link chiến dịch chỉ dành cho Studio VIP.'};
+  const k=tenantInSql(tenant),product=await e.DB.prepare(`SELECT id,product_mode,download_link,visible FROM tenant_products WHERE ${k.clause} AND id=? LIMIT 1`).bind(...k.vals,productId).first();
+  if(!product)return {error:'PRODUCT_NOT_FOUND'};
+  if(d.enabled&&String(product.product_mode||'free_or_unlock')==='paid')return {error:'SHORTLINK_PAID_ONLY',message:'File chỉ mua không thể bật nhiệm vụ vượt link.'};
+  if(d.enabled&&!safeHttpUrl(d.finalUrl,4000))return {error:'SHORTLINK_CONFIG_REQUIRED',message:'Cần nhập link cuối cùng sau khi hoàn thành nhiệm vụ.'};
+  await e.DB.prepare(`INSERT INTO shortlink_campaigns(scope,tenant_id,product_id,title,subtitle,finish_label,final_url,steps_json,enabled,created_at_ms,updated_at_ms) VALUES('tenant',?,?,?,?,?,?,?,?,?,?) ON CONFLICT(scope,tenant_id,product_id) DO UPDATE SET title=excluded.title,subtitle=excluded.subtitle,finish_label=excluded.finish_label,final_url=excluded.final_url,steps_json=excluded.steps_json,enabled=excluded.enabled,updated_at_ms=excluded.updated_at_ms`).bind(String(tenant.id),productId,d.title,d.subtitle,d.finishLabel,d.finalUrl,d.steps_json,d.enabled?1:0,now,now).run();
+  await e.DB.prepare(`UPDATE tenant_products SET shortlink_enabled=?,updated_at=datetime('now') WHERE ${k.clause} AND id=?`).bind(d.enabled?1:0,...k.vals,productId).run();
+  // Keep the tenant's legacy ad_enabled setting untouched.
+  return {ok:true,enabled:d.enabled};
+}
+function shortlinkCookie(r){for(const part of String(r.headers.get('cookie')||'').split(';')){const v=part.trim();if(v.startsWith('teo_shortlink_visitor='))return v.slice('teo_shortlink_visitor='.length)}return ''}
+function shortlinkSetCookie(value){return `teo_shortlink_visitor=${value}; Path=/api/shortlink; Max-Age=86400; Secure; HttpOnly; SameSite=Lax`}
+async function shortlinkVisitorHash(token,scope,tenantId,productId){return token?await sha256(`teo-shortlink-visitor-v1|${token}|${scope}|${tenantId||''}|${productId}`):''}
+async function shortlinkContext(e,scope,slug,productId){
+  await ensureV55Schema(e);
+  if(scope==='main'){
+    const product=await e.DB.prepare('SELECT * FROM products WHERE id=? AND visible=1 LIMIT 1').bind(productId).first();if(!product)return {error:'PRODUCT_NOT_FOUND'};
+    const campaign=await e.DB.prepare("SELECT * FROM shortlink_campaigns WHERE scope='main' AND tenant_id='' AND product_id=? AND enabled=1 LIMIT 1").bind(productId).first();if(!campaign)return {error:'CAMPAIGN_DISABLED'};
+    if(String(product.sale_mode||'free')==='paid')return {error:'PAID_ONLY'};
+    return {scope,tenant:null,tenantId:'',product,campaign,steps:parseJsonArray(campaign.steps_json)};
+  }
+  if(scope!=='tenant'||!slug)return {error:'INVALID_SCOPE'};
+  const raw=await tenantBySlug(e,slug);let tenant=raw?await normalizeTenantRow(e,raw):null;if(!tenant)return {error:'TENANT_NOT_FOUND'};
+  // Re-check the current rental before every public campaign action. A paid plan
+  // whose expiry has passed is atomically downgraded by refreshTenantPlan().
+  tenant=await refreshTenantPlan(e,tenant);
+  const tenantState=tenantStatus(tenant);
+  if(tenantState==='locked'||tenantState==='deleted')return {error:'TENANT_LOCKED'};
+  if(tenantState!=='active')return {error:'TENANT_EXPIRED'};
+  if(String(tenant.plan_type||'paid')==='free')return {error:'VIP_REQUIRED'};
+  const k=tenantInSql(tenant),product=await e.DB.prepare(`SELECT * FROM tenant_products WHERE ${k.clause} AND id=? AND visible=1 LIMIT 1`).bind(...k.vals,productId).first();if(!product)return {error:'PRODUCT_NOT_FOUND'};
+  const campaign=await e.DB.prepare("SELECT * FROM shortlink_campaigns WHERE scope='tenant' AND tenant_id=? AND product_id=? AND enabled=1 LIMIT 1").bind(String(tenant.id),productId).first();if(!campaign)return {error:'CAMPAIGN_DISABLED'};
+  if(String(product.product_mode||'free_or_unlock')==='paid')return {error:'PAID_ONLY'};
+  return {scope,tenant,tenantId:String(tenant.id),product,campaign,steps:parseJsonArray(campaign.steps_json)};
+}
+async function shortlinkRecommendations(e,ctx){
+  try{
+    if(ctx.scope==='main')return ((await e.DB.prepare('SELECT id,title,thumb,views FROM products WHERE visible=1 AND id<>? ORDER BY views DESC,updated_at DESC LIMIT 3').bind(String(ctx.product.id)).all()).results||[]).map(x=>({...x,thumb:safeImageValue(x.thumb||'',500000)||''}));
+    const k=tenantInSql(ctx.tenant);return ((await e.DB.prepare(`SELECT id,title,thumb,views FROM tenant_products WHERE ${k.clause} AND visible=1 AND id<>? ORDER BY views DESC,updated_at DESC LIMIT 3`).bind(...k.vals,String(ctx.product.id)).all()).results||[]).map(x=>({...x,thumb:safeImageValue(x.thumb||'',500000)||''}));
+  }catch{return []}
+}
+async function handleShortlinkApi(r,e){
+  const u=new URL(r.url),p=u.pathname,method=r.method;
+  if(p==='/api/shortlink/config'&&method==='GET'){
+    const scope=String(u.searchParams.get('scope')||'main'),slug=clean(u.searchParams.get('tenant')||'',80),id=clean(u.searchParams.get('id')||'',100);if(!id)return J({ok:false,error:'PRODUCT_ID_REQUIRED'},400);
+    const ctx=await shortlinkContext(e,scope,slug,id);if(ctx.error)return J({ok:false,error:ctx.error,message:ctx.error==='VIP_REQUIRED'?'Chiến dịch này chỉ dành cho Studio VIP.':'Chiến dịch không khả dụng.'},ctx.error==='VIP_REQUIRED'?403:404);
+    return J({ok:true,scope,tenant:slug,productId:id,title:ctx.campaign.title,subtitle:ctx.campaign.subtitle,finishLabel:ctx.campaign.finish_label,total:ctx.steps.length,steps:ctx.steps.map(x=>({label:clean(x.label,80)})),recommendations:await shortlinkRecommendations(e,ctx)});
+  }
+  if(p==='/api/shortlink/go'&&method==='GET'){
+    const ticket=clean(u.searchParams.get('ticket')||'',120);if(ticket.length<32)return J({ok:false,error:'SHORTLINK_TICKET_INVALID'},404);
+    const hash=await sha256(`teo-shortlink-ticket-v1|${ticket}`),row=await e.DB.prepare('SELECT * FROM shortlink_progress WHERE ticket_hash=? LIMIT 1').bind(hash).first();if(!row||Number(row.ticket_expires_ms||0)<Date.now()||Number(row.ticket_used_at_ms||0)>0)return J({ok:false,error:'SHORTLINK_TICKET_EXPIRED'},410);
+    const visitor=shortlinkCookie(r),expected=await shortlinkVisitorHash(visitor,row.scope,row.tenant_id,row.product_id);if(!expected||expected!==row.visitor_hash)return J({ok:false,error:'SHORTLINK_SESSION_REQUIRED'},403);
+    // Revalidate product visibility, campaign state and current VIP entitlement at redirect time.
+    let slug='';if(row.scope==='tenant'){const tenantRow=await tenantByIdentifier(e,row.tenant_id);if(!tenantRow)return J({ok:false,error:'TENANT_NOT_FOUND'},404);slug=String(tenantRow.slug||tenantRow.tenant_id||tenantRow.id||row.tenant_id)}
+    const ctx=await shortlinkContext(e,row.scope,slug,row.product_id);if(ctx.error)return J({ok:false,error:ctx.error,message:'Chiến dịch không còn khả dụng hoặc quyền Studio đã thay đổi.'},ctx.error==='VIP_REQUIRED'||ctx.error==='TENANT_EXPIRED'||ctx.error==='TENANT_LOCKED'?403:404);
+    const steps=ctx.steps,idx=Number(row.opened_step);if(!steps[idx])return J({ok:false,error:'SHORTLINK_STEP_INVALID'},404);
+    const now=Date.now(),used=await e.DB.prepare('UPDATE shortlink_progress SET opened_at_ms=?,ticket_used_at_ms=?,ticket_hash=NULL,ticket_expires_ms=NULL,updated_at_ms=? WHERE id=? AND ticket_hash=? AND (ticket_used_at_ms IS NULL OR ticket_used_at_ms=0)').bind(now,now,now,row.id,hash).run();if(!used.meta?.changes)return J({ok:false,error:'SHORTLINK_TICKET_USED'},410);
+    const dest=safeHttpUrl(steps[idx].url,2000);if(!dest)return J({ok:false,error:'SHORTLINK_STEP_DESTINATION_INVALID'},404);
+    return new Response(null,{status:302,headers:{location:dest,'cache-control':'no-store, private, max-age=0','referrer-policy':'no-referrer','x-content-type-options':'nosniff'}});
+  }
+  const allowed=['/api/shortlink/start','/api/shortlink/progress','/api/shortlink/task/open','/api/shortlink/task/complete','/api/shortlink/reveal'];if(!allowed.includes(p))return J({ok:false,error:'NOT_FOUND'},404);
+  const data=method==='GET'?Object.fromEntries(u.searchParams.entries()):await r.json().catch(()=>({}));
+  const scope=String(data.scope||'main'),slug=clean(data.tenant||'',80),id=clean(data.productId||data.id||'',100);if(!id||!['main','tenant'].includes(scope))return J({ok:false,error:'INVALID_SCOPE_OR_PRODUCT'},400);
+  const ctx=await shortlinkContext(e,scope,slug,id);if(ctx.error)return J({ok:false,error:ctx.error,message:ctx.error==='VIP_REQUIRED'?'Tính năng chỉ dành cho Studio VIP.':'Chiến dịch không hoạt động hoặc file không khả dụng.'},ctx.error==='VIP_REQUIRED'?403:404);
+  let visitor=shortlinkCookie(r),createdCookie=false;if(!visitor){if(method!=='POST'||p!=='/api/shortlink/start')return J({ok:false,error:'SHORTLINK_SESSION_REQUIRED',message:'Hãy bắt đầu lại chiến dịch.'},403);visitor=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');createdCookie=true;}
+  const vh=await shortlinkVisitorHash(visitor,scope,ctx.tenantId,id),keyVals=[scope,ctx.tenantId,id,vh];
+  const getRow=()=>e.DB.prepare('SELECT * FROM shortlink_progress WHERE scope=? AND tenant_id=? AND product_id=? AND visitor_hash=? LIMIT 1').bind(...keyVals).first();
+  if(p==='/api/shortlink/start'&&method==='POST'){
+    const rl=limited(r,'shortlink-start',8,60000);if(rl)return rl;
+    const now=Date.now();await e.DB.prepare("INSERT OR IGNORE INTO shortlink_progress(id,scope,tenant_id,product_id,visitor_hash,step_index,opened_step,status,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,0,-1,'active',?,?)").bind(crypto.randomUUID(),scope,ctx.tenantId,id,vh,now,now).run();
+    const row=await getRow();let response=J({ok:true,total:ctx.steps.length,stepIndex:Number(row?.step_index)||0,gateRemainingMs:Math.max(0,Number(row?.created_at_ms||now)+10000-now)},200,{'cache-control':'no-store'});if(createdCookie){const h=new Headers(response.headers);h.append('set-cookie',shortlinkSetCookie(visitor));response=new Response(response.body,{status:response.status,headers:h})}return response;
+  }
+  const row=await getRow();if(!row)return J({ok:false,error:'SHORTLINK_NOT_STARTED'},409);
+  if(p==='/api/shortlink/progress'&&method==='GET'){
+    const openedAt=Number(row.opened_at_ms)||0,idx=Number(row.step_index)||0,total=ctx.steps.length;const waitRemainingMs=openedAt&&Number(row.opened_step)===idx?Math.max(0,openedAt+10000-Date.now()):0;return J({ok:true,stepIndex:idx,total,openedStep:Number(row.opened_step??-1),openedAt,waitRemainingMs,canComplete:!!openedAt&&Number(row.opened_step)===idx&&waitRemainingMs===0,gateRemainingMs:Math.max(0,Number(row.created_at_ms||0)+10000-Date.now()),complete:String(row.status)==='completed'||idx>=total,status:row.status});
+  }
+  if(p==='/api/shortlink/task/open'&&method==='POST'){
+    const rl=limited(r,'shortlink-task-open',24,60000);if(rl)return rl;
+    const idx=Number(data.index),now=Date.now(),current=Number(row.step_index)||0;if(!Number.isInteger(idx)||idx!==current||idx>=ctx.steps.length)return J({ok:false,error:'SHORTLINK_STEP_ORDER',stepIndex:current},409);
+    if(now<Number(row.created_at_ms||now)+10000)return J({ok:false,error:'SHORTLINK_INITIAL_WAIT',waitMs:Number(row.created_at_ms||now)+10000-now},429);
+    if(Number(row.opened_at_ms||0)>0&&Number(row.opened_step)===idx){const elapsed=now-Number(row.opened_at_ms);if(elapsed<10000)return J({ok:false,error:'SHORTLINK_STEP_WAIT',message:`Bạn chưa hoàn thành nhiệm vụ “${clean(ctx.steps[idx]?.label,80)}”. Hãy ở lại trang đích thêm ${Math.ceil((10000-elapsed)/1000)} giây.`,retryAfterMs:10000-elapsed},429);return J({ok:true,canComplete:true,index:idx})}
+    const ticket=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join(''),hash=await sha256(`teo-shortlink-ticket-v1|${ticket}`),expires=now+10*60*1000;
+    const result=await e.DB.prepare("UPDATE shortlink_progress SET opened_step=?,opened_at_ms=NULL,ticket_hash=?,ticket_expires_ms=?,ticket_used_at_ms=NULL,updated_at_ms=? WHERE id=? AND step_index=? AND status='active' AND (opened_at_ms IS NULL OR opened_step<>?) AND (ticket_hash IS NULL OR ticket_expires_ms IS NULL OR ticket_expires_ms<?)").bind(idx,hash,expires,now,row.id,current,idx,now).run();if(!result.meta?.changes)return J({ok:false,error:'SHORTLINK_STEP_BUSY'},409);
+    return J({ok:true,index:idx,goUrl:`/api/shortlink/go?ticket=${encodeURIComponent(ticket)}`,waitMs:10000,expiresAt:expires});
+  }
+  if(p==='/api/shortlink/task/complete'&&method==='POST'){
+    const idx=Number(data.index),current=Number(row.step_index)||0;if(idx!==current||Number(row.opened_step)!==idx||!Number(row.opened_at_ms)||!Number(row.ticket_used_at_ms||0))return J({ok:false,error:'SHORTLINK_STEP_NOT_OPENED'},409);
+    const elapsed=Date.now()-Number(row.opened_at_ms);if(elapsed<10000)return J({ok:false,error:'SHORTLINK_STEP_WAIT',message:`Bạn chưa hoàn thành nhiệm vụ “${clean(ctx.steps[idx]?.label,80)}”.`,retryAfterMs:10000-elapsed},429);
+    const next=idx+1,status=next>=ctx.steps.length?'completed':'active';const result=await e.DB.prepare("UPDATE shortlink_progress SET step_index=?,opened_step=-1,opened_at_ms=NULL,ticket_hash=NULL,ticket_expires_ms=NULL,ticket_used_at_ms=NULL,status=?,updated_at_ms=? WHERE id=? AND step_index=? AND opened_step=? AND opened_at_ms=? AND status='active'").bind(next,status,Date.now(),row.id,idx,idx,Number(row.opened_at_ms)).run();if(!result.meta?.changes)return J({ok:false,error:'SHORTLINK_PROGRESS_RACE'},409);return J({ok:true,stepIndex:next,total:ctx.steps.length,complete:next>=ctx.steps.length});
+  }
+  if(p==='/api/shortlink/reveal'&&method==='POST'){
+    const rl=limited(r,'shortlink-reveal',8,60000);if(rl)return rl;
+    if(Number(row.step_index)<ctx.steps.length||String(row.status)!=='completed')return J({ok:false,error:'SHORTLINK_LOCKED',stepIndex:Number(row.step_index)||0,total:ctx.steps.length},403);
+    const url=safeHttpUrl(ctx.campaign.final_url,4000);if(!url)return J({ok:false,error:'SHORTLINK_FINAL_URL_MISSING',message:'Admin chưa cấu hình link nhận file.'},409);return J({ok:true,url,buttonLabel:clean(ctx.campaign.finish_label||'Nhận file',60),complete:true});
+  }
+  return J({ok:false,error:'METHOD_NOT_ALLOWED'},405);
 }
 async function comments(e){return ((await e.DB.prepare('SELECT c.id,c.name,c.text,c.image,c.created_at,b.avatar FROM comments c LEFT JOIN buyer_accounts b ON b.id=c.buyer_id WHERE c.visible=1 ORDER BY c.created_at DESC LIMIT 50').all()).results||[]).map(x=>({...x,avatar:x.avatar?safeImageValue(x.avatar,800000):'',image:x.image?safeImageValue(x.image,1000000):''}))}
 async function stats(e,days=30,monthArg=''){const n=Math.max(1,Math.min(Number(days)||30,365));const today=dayVN(),month=/^\d{4}-(0[1-9]|1[0-2])$/.test(String(monthArg||''))?String(monthArg):today.slice(0,7),start=month+'-01',end=new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7)),1)).toISOString().slice(0,10),monthlyView=!!monthArg;const rows=(await e.DB.prepare(monthlyView?`SELECT day,kind,product_id,views FROM view_daily WHERE day>=? AND day<? ORDER BY day ASC`:`SELECT day,kind,product_id,views FROM view_daily WHERE day>=date(?, '-'||?||' days') ORDER BY day ASC`).bind(...(monthlyView?[start,end]:[today,n-1])).all()).results||[];const prods=monthlyView?await e.DB.prepare(`SELECT p.id,p.title,COALESCE(v.views,0) AS views,p.sale_mode,p.price_vnd FROM products p LEFT JOIN (SELECT product_id,SUM(views) AS views FROM view_daily WHERE day>=? AND day<? AND kind='product' GROUP BY product_id) v ON v.product_id=p.id ORDER BY views DESC,p.updated_at DESC`).bind(start,end).all():await e.DB.prepare('SELECT id,title,views,sale_mode,price_vnd FROM products ORDER BY views DESC,updated_at DESC').all();let daily={orders:0,revenueVnd:0,views:0},monthly={orders:0,revenueVnd:0,byDay:[]};try{daily=await e.DB.prepare("SELECT COUNT(*) AS orders,COALESCE(SUM(amount_vnd),0) AS revenueVnd FROM product_payment_orders WHERE status='paid' AND date(paid_at,'+7 hours')=?").bind(today).first()||daily;monthly=await e.DB.prepare("SELECT COUNT(*) AS orders,COALESCE(SUM(amount_vnd),0) AS revenueVnd FROM product_payment_orders WHERE status='paid' AND date(paid_at,'+7 hours')>=? AND date(paid_at,'+7 hours')<date(?,'+1 month')").bind(month+'-01',month+'-01').first()||monthly;monthly.byDay=(await e.DB.prepare("SELECT date(paid_at,'+7 hours') AS day,COUNT(*) AS orders,COALESCE(SUM(amount_vnd),0) AS revenueVnd FROM product_payment_orders WHERE status='paid' AND date(paid_at,'+7 hours')>=? AND date(paid_at,'+7 hours')<date(?,'+1 month') GROUP BY date(paid_at,'+7 hours') ORDER BY day").bind(month+'-01',month+'-01').all()).results||[];const walletToday=await e.DB.prepare("SELECT COUNT(*) AS orders,COALESCE(SUM(amount_vnd),0) AS revenueVnd FROM buyer_purchases WHERE status='paid' AND date(created_at,'+7 hours')=?").bind(today).first();daily.orders+=Number(walletToday?.orders||0);daily.revenueVnd+=Number(walletToday?.revenueVnd||0);const walletMonth=await e.DB.prepare("SELECT COUNT(*) AS orders,COALESCE(SUM(amount_vnd),0) AS revenueVnd FROM buyer_purchases WHERE status='paid' AND date(created_at,'+7 hours')>=? AND date(created_at,'+7 hours')<date(?,'+1 month')").bind(month+'-01',month+'-01').first();monthly.orders+=Number(walletMonth?.orders||0);monthly.revenueVnd+=Number(walletMonth?.revenueVnd||0);const walletByDay=(await e.DB.prepare("SELECT date(created_at,'+7 hours') AS day,COUNT(*) AS orders,COALESCE(SUM(amount_vnd),0) AS revenueVnd FROM buyer_purchases WHERE status='paid' AND date(created_at,'+7 hours')>=? AND date(created_at,'+7 hours')<date(?,'+1 month') GROUP BY date(created_at,'+7 hours') ORDER BY day").bind(month+'-01',month+'-01').all()).results||[];const dayMap=new Map(monthly.byDay.map(x=>[x.day,{...x,orders:Number(x.orders||0),revenueVnd:Number(x.revenueVnd||0)}]));for(const x of walletByDay){const row=dayMap.get(x.day)||{day:x.day,orders:0,revenueVnd:0};row.orders+=Number(x.orders||0);row.revenueVnd+=Number(x.revenueVnd||0);dayMap.set(x.day,row)}monthly.byDay=[...dayMap.values()].sort((a,b)=>a.day.localeCompare(b.day));}catch{}let referrers=[],paidViewsByDay=[];try{referrers=(await e.DB.prepare(monthlyView?`SELECT domain,SUM(views) AS views FROM view_referrers_daily WHERE day>=? AND day<? GROUP BY domain ORDER BY views DESC LIMIT 50`:`SELECT domain,SUM(views) AS views FROM view_referrers_daily WHERE day>=date(?, '-'||?||' days') GROUP BY domain ORDER BY views DESC LIMIT 50`).bind(...(monthlyView?[start,end]:[today,n-1])).all()).results||[]}catch{}try{paidViewsByDay=(await e.DB.prepare(monthlyView?`SELECT v.day,v.product_id,p.title,SUM(v.views) AS views FROM view_daily v JOIN products p ON p.id=v.product_id WHERE v.day>=? AND v.day<? AND p.sale_mode IN ('paid','both') AND v.kind IN ('product','outbound') GROUP BY v.day,v.product_id,p.title ORDER BY v.day DESC,views DESC`:`SELECT v.day,v.product_id,p.title,SUM(v.views) AS views FROM view_daily v JOIN products p ON p.id=v.product_id WHERE v.day>=date(?, '-'||?||' days') AND p.sale_mode IN ('paid','both') AND v.kind IN ('product','outbound') GROUP BY v.day,v.product_id,p.title ORDER BY v.day DESC,views DESC`).bind(...(monthlyView?[start,end]:[today,Math.max(n-1,29)])).all()).results||[]}catch{}return {days:n,rows,products:prods.results||[],referrers,paidViewsByDay,today:rows.filter(x=>x.day===today).reduce((a,x)=>a+Number(x.views||0),0),sales:{today:{orders:Number(daily.orders||0),revenueVnd:Number(daily.revenueVnd||0)},month:{orders:Number(monthly.orders||0),revenueVnd:Number(monthly.revenueVnd||0),byDay:monthly.byDay||[]}}} }
@@ -3898,6 +4068,7 @@ export default{async scheduled(controller,e){const cron=String(controller?.cron|
     if(!resp.ok||!result?.ok)return J({ok:false,error:'TELEGRAM_WEBHOOK_SETUP_FAILED',message:clean(result?.description||'Không cấu hình được Telegram webhook.',300)},502);
     return J({ok:true,message:'Đã cấu hình webhook Telegram.'});
   }
+  if(p.startsWith('/api/shortlink/'))return await handleShortlinkApi(r,e);
   if(p.startsWith('/api/public-tenant/'))return await handleTenantPublic(r,e);
   if(p==='/api/admin/notifications'||p==='/api/admin/notifications/read'){
     if(!(await isAdmin(r,e)))return J({ok:false,error:'ADMIN_REQUIRED'},401);
@@ -3953,6 +4124,12 @@ export default{async scheduled(controller,e){const cron=String(controller?.cron|
   }
   if(p==='/api/admin/logout'&&r.method==='POST'){const t=tokenFrom(r);if(t)await e.DB.prepare('DELETE FROM admin_sessions WHERE token=?').bind(t).run();return J({ok:true})}
   if(p.startsWith('/api/admin/')&&!(await isAdmin(r,e)))return J({ok:false,error:'ADMIN_REQUIRED'},401);
+  if(p==='/api/admin/shortlinks'&&r.method==='GET'){await ensureV55Schema(e);return J({ok:true,items:await shortlinkCampaignList(e,'main')});}
+  const masterShortlinkMatch=p.match(/^\/api\/admin\/shortlinks\/([^/]+)$/);
+  if(masterShortlinkMatch&&r.method==='PUT'){
+    await ensureV55Schema(e);const result=await saveShortlinkCampaign(e,'main',null,decodeURIComponent(masterShortlinkMatch[1]),await r.json().catch(()=>({})));
+    if(result.error)return J({ok:false,...result},result.error==='PRODUCT_NOT_FOUND'?404:400);return J(result);
+  }
   if(p==='/api/admin/privacy-requests'&&r.method==='GET'){
     await ensureLegalSchema(e);
     const q=new URL(r.url).searchParams,status=String(q.get('status')||'').trim();

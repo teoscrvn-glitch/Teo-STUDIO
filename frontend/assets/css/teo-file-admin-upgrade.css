@@ -95,3 +95,6 @@ body.teo-admin-classic .teo-file-admin-card .admin-product-actions .table-btn,bo
  .teo-editor-toolbar{padding:10px 11px}.teo-editor-toolbar>div:first-child b{font-size:13px}
  .teo-editor-toolbar button{min-height:36px;padding:7px 9px;font-size:11px}
 }
+
+/* V61.3: file editor is a true top-layer modal above admin tabs and drawers. */
+body.teo-editor-modal-open{overflow:hidden!important}body.teo-editor-modal-open:before{content:"";position:fixed;inset:0;z-index:200000;background:rgba(2,6,14,.78);backdrop-filter:blur(5px);pointer-events:auto}#productFormCard.teo-editor-open,#fileFormCard.teo-editor-open{z-index:200001!important} @media(prefers-reduced-motion:reduce){body.teo-editor-modal-open:before{backdrop-filter:none}}
