@@ -1,0 +1,27 @@
+/* TeoStudio V61.2 · Phase 1 shared fixes */
+.teo-file-editor-dialog{width:min(1040px,calc(100vw - 32px));max-width:none;max-height:min(92dvh,940px);margin:auto;padding:0;overflow:auto;overscroll-behavior:contain;border:1px solid rgba(120,160,210,.34);border-radius:20px;background:#0c1320;color:#eef4ff;box-shadow:0 28px 100px rgba(0,0,0,.72)}
+.teo-file-editor-dialog::backdrop{background:rgba(2,6,14,.78)}
+.teo-file-editor-dialog>.admin-card{display:block;width:100%;min-width:0;margin:0;padding:0;border:0;border-radius:inherit;background:transparent;box-shadow:none}
+.teo-file-editor-dialog .teo-editor-toolbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 17px;border-bottom:1px solid rgba(148,163,184,.18);background:#111a2a}
+.teo-editor-toolbar>div:first-child{display:grid;gap:3px;min-width:0}.teo-editor-toolbar>div:first-child b{color:#f3f7ff;font-size:15px}.teo-editor-toolbar-actions{display:flex;align-items:center;gap:8px}
+.teo-editor-toolbar button{min-height:42px;padding:8px 12px;border:1px solid rgba(148,163,184,.25);border-radius:10px;background:#1b2940;color:#edf4ff;font-weight:750;cursor:pointer}.teo-editor-toolbar .teo-editor-reset{border-color:rgba(251,191,36,.3);color:#fcd78b}
+.teo-file-editor-dialog #productForm,.teo-file-editor-dialog #fileFormCard form{padding:18px;min-width:0}
+.teo-file-editor-dialog .form-actions{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;gap:10px;margin:16px -18px -18px;padding:12px 18px;border-top:1px solid rgba(148,163,184,.2);background:#101a2a}.teo-file-editor-dialog .form-actions button{min-height:44px}
+body.teo-file-editor-open{overflow:hidden;overscroll-behavior:none}
+body.teo-file-editor-open .community-dock,body.teo-file-editor-open #communityDock,body.teo-file-editor-open [data-community-dock],body.teo-file-editor-open .teo-community-dock,body.teo-file-editor-open .teo-account-launcher,body.teo-file-editor-open .ts-bottomnav,body.teo-file-editor-open .teo-floating-actions,body.teo-file-editor-open .teo-fab,body.teo-file-editor-open [data-teo-fab]{visibility:hidden;pointer-events:none}
+.theme-studio-box.is-vip-locked{position:relative;border-color:rgba(245,196,81,.42);opacity:.84}
+.theme-studio-box .theme-vip-lock-note{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:12px 0 0;padding:12px 14px;border:1px solid rgba(245,196,81,.42);border-radius:12px;background:rgba(245,196,81,.07);color:#f5d88f;font-size:12px;line-height:1.5}
+.theme-vip-badge{display:inline-flex;align-items:center;min-height:24px;padding:2px 9px;border-radius:999px;background:#75551a;color:#ffebad;font-size:10px;letter-spacing:.08em}.theme-vip-upgrade{min-height:40px;margin-left:auto;text-decoration:none}
+.theme-live-preview{transition:background-color 150ms ease,border-color 150ms ease,border-radius 150ms ease,box-shadow 150ms ease}
+.theme-live-preview[data-preset="neon"]{background:linear-gradient(135deg,#07101f,#142b45);box-shadow:0 0 20px color-mix(in srgb,var(--preview-accent) 42%,transparent)}
+.theme-live-preview[data-preset="glass"]{background:linear-gradient(135deg,#ffffff25,#9db8d733);border-color:var(--preview-accent)}
+.theme-live-preview[data-preset="minimal"]{background:#f3f6fa;color:#202536;border-color:var(--preview-accent)}
+.theme-live-preview[data-preset="anime"]{background:linear-gradient(135deg,#2c1649,#4c1d5f,#15254b);border-color:var(--preview-accent)}
+.theme-live-preview[data-animation="glow"]{box-shadow:0 0 24px color-mix(in srgb,var(--preview-accent) 45%,transparent)}.theme-live-preview[data-animation="off"]{transition:none}
+.admin-panel,.tenant-panel,.content-panel,.admin-card,.admin-main,.tenant-main{min-width:0}
+.admin-body .table-wrap,.tenant-admin .table-wrap,.admin-body .file-view-list,.tenant-admin .file-view-list{max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-inline:contain}
+.admin-body .stat b,.tenant-admin .stat-card b{display:block;margin-top:6px;line-height:1.25;overflow-wrap:anywhere}
+.admin-body .admin-nav,.tenant-admin [data-tab],.tenant-admin [data-content]{flex:0 0 auto;white-space:nowrap}
+@media(max-width:700px){.teo-file-editor-dialog{width:calc(100vw - 16px);max-height:calc(100dvh - max(12px,env(safe-area-inset-top)) - 12px);margin:max(12px,env(safe-area-inset-top)) auto 12px;border-radius:16px}.teo-file-editor-dialog #productForm,.teo-file-editor-dialog #fileFormCard form{padding:12px}.teo-editor-toolbar{padding:10px 11px}.teo-editor-toolbar>div:first-child b{font-size:13px}.teo-editor-toolbar button{min-height:42px;padding:7px 9px;font-size:11px}.teo-file-editor-dialog .form-actions{margin:12px -12px -12px;padding:10px 12px}.theme-vip-upgrade{margin-left:0}}
+@media(pointer:coarse){.admin-body button,.tenant-admin button,.admin-body select,.tenant-admin select,.admin-body input:not([type="checkbox"]):not([type="radio"]),.tenant-admin input:not([type="checkbox"]):not([type="radio"]){min-height:44px}.admin-body input[type="checkbox"],.tenant-admin input[type="checkbox"],.admin-body input[type="radio"],.tenant-admin input[type="radio"]{min-width:20px;min-height:20px}}
+@media(prefers-reduced-motion:reduce){.theme-live-preview{transition:none}}

@@ -64,3 +64,10 @@ The two migrated pages now load a generated foundation bundle, the existing comm
 - Existing DOM hooks, `account.js`, `main-v604.js`, configuration, and their API contracts remain in place.
 - No Worker, D1 schema/migration, auth/session, payment, SePay, card exchange, Link4M/BumX, Telegram, or AI backend code was changed in Phase A.
 - `check-feature-parity.mjs` passes; browser/device and live-backend behavior are not proven by that static checker.
+
+
+## V61.2 Phase 1 · UI fixes
+- Native top-layer file editor dialog cho Master và Studio; session draft theo form key, debounce 400 ms.
+- Studio theme: Free lock + CTA Nâng cấp; preview VIP cập nhật 150 ms.
+- Shared responsive CSS và static raw-markup regression checker.
+- Browser/device matrix chưa xác nhận; xem `docs/V61_2_REPORT.md`.

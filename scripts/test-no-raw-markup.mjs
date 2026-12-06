@@ -1,0 +1,8 @@
+#!/usr/bin/env node
+import { readFileSync, existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+const root=resolve(new URL('..',import.meta.url).pathname);
+const files=['frontend/download.html','frontend/share.html','frontend/free.html','frontend/free-key.html','frontend/shortlink.html','frontend/detail.html','frontend/account.html','frontend/tenant-detail.html','frontend/tenant-admin.html','frontend/admin.html','frontend/seller.html','frontend/assets/js/download.js','frontend/assets/js/share.js','frontend/assets/js/free.js','frontend/assets/js/free-key.js','frontend/assets/js/shortlink-flow.js','frontend/assets/js/detail.js','frontend/assets/js/account.js','frontend/assets/js/tenant-detail.js','frontend/assets/js/tenant-admin-v604.js','frontend/assets/js/admin-v14.js','frontend/assets/js/seller.js'];
+const checks=[{name:'HTML/SVG assigned to textContent',re:/\.textContent\s*=\s*(['"`])[^\n;]{0,240}<(?:span|svg|i|div|path)\b/i},{name:'escaped HTML assigned to innerHTML',re:/\.innerHTML\s*=\s*esc\s*\(/i},{name:'escaped text assigned to textContent',re:/\.textContent\s*=\s*esc\s*\(/i},{name:'doubly escaped markup source',re:/&amp;lt;(?:span|svg|div)\b/i}];
+const failures=[];let checked=0;for(const rel of files){const path=resolve(root,rel);if(!existsSync(path))continue;checked++;const text=readFileSync(path,'utf8');for(const check of checks)if(check.re.test(text))failures.push(`${rel}: ${check.name}`)}
+if(failures.length){console.error('FAIL · Có mẫu gán markup không an toàn:');for(const item of failures)console.error(' - '+item);process.exit(1)}console.log(`PASS · ${checked} tệp nguồn đã quét mẫu lỗi markup phổ biến.`);console.log('NOTE · Đây là kiểm tra tĩnh; chưa thay thế kiểm tra text node bằng trình duyệt thật.');
