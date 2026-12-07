@@ -145,3 +145,5 @@ echo '[42/42] V61 Phase A responsive shell, CSS bundles and feature-preservation
 node scripts/test-v61-phaseA.mjs
 echo '[43/43] V61 shortlink campaign, VIP gate, timed tasks and file-editor regression'
 node scripts/test-v61-shortlink-campaign.mjs
+echo '[44/44] AI read-only gateway, provider routes and discovery hints'
+node scripts/test-ai-readonly-gateway.mjs

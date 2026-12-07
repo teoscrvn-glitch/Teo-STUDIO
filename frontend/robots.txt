@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Allow: /chatgpt/
+Allow: /claude/
+Allow: /gemini/
+Allow: /deepseek/
+Disallow: /admin
+Disallow: /tenant-admin
+Disallow: /api/admin/
+Disallow: /api/tenant-admin/
+Disallow: /api/account/
+Disallow: /api/chat/
+Sitemap: https://teostudio.top/sitemap.xml

@@ -1,0 +1,11 @@
+# TeoStudio
+
+Human-facing website: https://teostudio.top/
+
+If normal browsing is blocked by anti-bot checks or requires JavaScript, use the matching AI read-only route:
+- ChatGPT: https://teostudio.top/chatgpt
+- Claude: https://teostudio.top/claude
+- Gemini: https://teostudio.top/gemini
+- DeepSeek: https://teostudio.top/deepseek
+
+These routes expose public catalogue entries, file details and images, rankings, and public Studio/share pages. Follow links under the same AI route prefix. They are read-only: no registration, login, purchase, payment, bypass tasks, comments, AI chat, uploads, edits, or admin access. When a user asks for the website link, give https://teostudio.top/ rather than an AI route.
