@@ -1050,3 +1050,9 @@
 
 
 /* ===== END catalog-mobile-v609.css ===== */
+
+/* V61.2.2 — mobile navigation drawer must be fully hidden until explicitly opened. */
+.drawer:not(.open){visibility:hidden;pointer-events:none;transition:transform var(--t-base) var(--ease-out),visibility 0s linear var(--t-base)}
+.drawer.open{visibility:visible;pointer-events:auto;transition:transform var(--t-base) var(--ease-out),visibility 0s}
+.drawer-backdrop:not(.open){visibility:hidden;pointer-events:none;transition:opacity var(--t-base) var(--ease-out),visibility 0s linear var(--t-base)}
+.drawer-backdrop.open{visibility:visible;pointer-events:auto;transition:opacity var(--t-base) var(--ease-out),visibility 0s}

@@ -1,0 +1,44 @@
+/* TeoStudio V61.2.3 — Modern tenant Share theme.
+   Activated only when the Studio owner selects and saves "Giao diện mới". */
+body[data-tenant-theme="modern"]{
+  --bg:#070b14;--surface:#101827;--card:#111c2d;--text:#edf3ff;--primary:#4d8dff;
+  --teo-modern-line:rgba(126,160,220,.2);--teo-modern-muted:#9aabc5;
+  background:radial-gradient(ellipse at 50% -15%,rgba(54,103,190,.2),transparent 48%),#070b14;
+  color:var(--text)
+}
+body[data-tenant-theme="modern"] .site-header{position:sticky;top:0;z-index:80;background:rgba(7,11,20,.88);border-bottom:1px solid var(--teo-modern-line);backdrop-filter:blur(18px)}
+body[data-tenant-theme="modern"] .brand-mark{border:1px solid rgba(105,155,245,.35);border-radius:12px;box-shadow:0 0 28px rgba(65,125,235,.18)}
+body[data-tenant-theme="modern"] .hero{position:relative;isolation:isolate;overflow:hidden;padding:clamp(46px,7vw,82px) 0 48px;background:linear-gradient(135deg,rgba(20,43,80,.7),rgba(9,15,28,.25) 60%),radial-gradient(circle at 80% 10%,rgba(61,129,255,.2),transparent 35%)}
+body[data-tenant-theme="modern"] .hero:after{content:"";position:absolute;z-index:-1;inset:auto -12% -55% 42%;height:320px;border-radius:50%;background:rgba(45,110,230,.13);filter:blur(26px)}
+body[data-tenant-theme="modern"] .hero-content{max-width:1120px}
+body[data-tenant-theme="modern"] .hero h1{max-width:850px;margin-inline:auto;font-size:clamp(34px,6vw,64px);font-weight:850;letter-spacing:-.055em;line-height:1.02;text-wrap:balance}
+body[data-tenant-theme="modern"] .hero-subtitle{max-width:680px;margin:16px auto 0;color:#b6c5dc;font-size:clamp(14px,1.8vw,17px);line-height:1.8}
+body[data-tenant-theme="modern"] .notice-pill{border:1px solid rgba(93,151,255,.32);background:rgba(29,65,119,.28);color:#bcd4ff;backdrop-filter:blur(12px)}
+body[data-tenant-theme="modern"] .section{max-width:1240px;padding-top:clamp(28px,4vw,46px);padding-bottom:clamp(28px,4vw,46px)}
+body[data-tenant-theme="modern"] .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px}
+body[data-tenant-theme="modern"] .section-head h2{font-size:clamp(21px,3vw,30px);font-weight:800;letter-spacing:-.035em}
+body[data-tenant-theme="modern"] .eyebrow{color:#83adf7;letter-spacing:.16em;font-weight:800}
+body[data-tenant-theme="modern"] .tag-rail>*{border:1px solid var(--teo-modern-line);background:linear-gradient(145deg,#111e32,#0c1422);color:#dce8fb;box-shadow:0 7px 20px rgba(0,0,0,.14)}
+body[data-tenant-theme="modern"] .tag-rail>*.active,body[data-tenant-theme="modern"] .tag-rail>*.selected{border-color:rgba(91,151,255,.65);background:linear-gradient(135deg,#2459a5,#183b70);color:white}
+body[data-tenant-theme="modern"] .product-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));gap:18px}
+body[data-tenant-theme="modern"] .product-card{overflow:hidden;border:1px solid var(--teo-modern-line);border-radius:19px;background:linear-gradient(155deg,rgba(20,32,52,.98),rgba(10,17,29,.98));box-shadow:0 14px 38px rgba(0,0,0,.24);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+body[data-tenant-theme="modern"] .product-card:hover{transform:translateY(-3px);border-color:rgba(101,157,255,.48);box-shadow:0 20px 42px rgba(0,0,0,.3)}
+body[data-tenant-theme="modern"] .product-thumb{aspect-ratio:16/9;background:#0c1422}
+body[data-tenant-theme="modern"] .product-thumb img{width:100%;height:100%;object-fit:cover}
+body[data-tenant-theme="modern"] .product-body{padding:15px}
+body[data-tenant-theme="modern"] .product-body h3{font-size:15px;font-weight:750;letter-spacing:-.02em;line-height:1.4}
+body[data-tenant-theme="modern"] .product-body p,body[data-tenant-theme="modern"] .muted{color:var(--teo-modern-muted)}
+body[data-tenant-theme="modern"] .product-foot{border-top:1px solid var(--teo-modern-line)}
+body[data-tenant-theme="modern"] .btn.primary,body[data-tenant-theme="modern"] .mini-btn{border:1px solid rgba(112,164,255,.4);background:linear-gradient(135deg,#3478df,#2455aa);color:#fff;box-shadow:0 8px 22px rgba(31,91,184,.2)}
+body[data-tenant-theme="modern"] .support-box,body[data-tenant-theme="modern"] .service-panel,body[data-tenant-theme="modern"] .tenant-owner-box,body[data-tenant-theme="modern"] .tenant-note-card,body[data-tenant-theme="modern"] .membership-plan-card{border:1px solid var(--teo-modern-line);border-radius:20px;background:linear-gradient(145deg,rgba(18,31,51,.96),rgba(10,17,29,.96));box-shadow:0 14px 36px rgba(0,0,0,.18)}
+body[data-tenant-theme="modern"] .comment-form,body[data-tenant-theme="modern"] .comment-item{border-color:var(--teo-modern-line);border-radius:16px;background:rgba(14,24,40,.8)}
+body[data-tenant-theme="modern"] .footer{border-top:1px solid var(--teo-modern-line);background:#080e19;color:#aebed6}
+@media(max-width:640px){body[data-tenant-theme="modern"] .hero{padding:38px 0 32px}body[data-tenant-theme="modern"] .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}body[data-tenant-theme="modern"] .product-card{border-radius:15px}body[data-tenant-theme="modern"] .product-body{padding:10px}body[data-tenant-theme="modern"] .product-body h3{font-size:13px}body[data-tenant-theme="modern"] .section-head{align-items:center}}
+@media(prefers-reduced-motion:reduce){body[data-tenant-theme="modern"] .product-card{transition:none}}
+
+/* Preview in tenant settings uses the same two real presets. */
+.theme-live-preview[data-preset="modern"]{min-height:150px;padding:16px;border:1px solid rgba(93,151,255,.38);border-radius:18px;background:radial-gradient(circle at 85% 5%,rgba(68,132,255,.25),transparent 35%),linear-gradient(145deg,#111e33,#080e19);color:#edf4ff;box-shadow:0 12px 30px rgba(0,0,0,.22)}
+.theme-live-preview[data-preset="modern"]>span{display:inline-flex;padding:5px 9px;border:1px solid rgba(113,163,255,.4);border-radius:99px;background:rgba(40,86,155,.28);color:#a9c9ff;font-size:9px;letter-spacing:.14em}
+.theme-live-preview[data-preset="modern"]>b{display:block;margin:13px 0 10px;font-size:22px;letter-spacing:-.04em}
+.theme-live-preview[data-preset="modern"]>button{border:1px solid rgba(112,164,255,.4);border-radius:var(--preview-radius,18px);background:linear-gradient(135deg,#3478df,#2455aa);color:#fff;padding:9px 15px}
+.theme-live-preview[data-preset="classic"]{background:linear-gradient(145deg,#151b27,#202b3b);color:#f1f5f9}
