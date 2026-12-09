@@ -58,7 +58,7 @@ async function notificationList(e,recipientType,recipientId){
 }
 
 const PUBLIC_ORIGIN='https://teostudio.top';
-const BUILD_VERSION='v60.9-mobile-catalog-ticker-navigation';
+const BUILD_VERSION='v60.10-telegram-sales-leaderboard';
 function runtimeConfigStatus(e){
   const has=k=>String(e?.[k]??'').trim().length>0;
   const check=keys=>{const missing=keys.filter(k=>!has(k));return {configured:missing.length===0,missing};};
@@ -636,8 +636,8 @@ async function settleCardTopup(e,row,result,{trustedProvider=false}={}){
       e.DB.prepare('SELECT COALESCE(SUM(amount_vnd),0) AS balance FROM buyer_wallet_ledger WHERE buyer_id=?').bind(String(row.buyer_id)).first(),
       e.DB.prepare('SELECT display_name,login_id,email FROM buyer_accounts WHERE id=? LIMIT 1').bind(String(row.buyer_id)).first()
     ]);
-    const afterBalance=Math.max(0,Number(afterRow?.balance)||0),accountName=clean(account?.display_name||account?.login_id||maskEmail(account?.email)||'không rõ',100);
-    await telegramSend(e,`💳 TeoStudio · NẠP THẺ CÀO THÀNH CÔNG\nTài khoản: ${accountName}\nNhà mạng: ${telco}\nMệnh giá thẻ: ${Number(row.face_vnd).toLocaleString('vi-VN')}đ\nSố tiền nhà cung cấp xác nhận: ${providerAmount.toLocaleString('vi-VN')}đ\nSố tiền cộng ví: ${credit.toLocaleString('vi-VN')}đ\nSố dư trước nạp: ${beforeBalance.toLocaleString('vi-VN')}đ\nSố dư sau nạp: ${afterBalance.toLocaleString('vi-VN')}đ\nMã nạp: ${clean(row.id,100)}\nMã yêu cầu: ${requestId}\nMã giao dịch nhà cung cấp: ${providerTx||'không có'}\nThời gian: ${new Date().toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})}`);
+    const afterBalance=Math.max(0,Number(afterRow?.balance)||0),accountName=clean(account?.login_id||account?.display_name||'ẩn danh',100);
+    await telegramSend(e,`💳 TeoStudio · NẠP THẺ CÀO THÀNH CÔNG\nUsername: ${accountName}\nNhà mạng: ${telco}\nMệnh giá thẻ: ${Number(row.face_vnd).toLocaleString('vi-VN')}đ\nSố tiền nhà cung cấp xác nhận: ${providerAmount.toLocaleString('vi-VN')}đ\nSố tiền cộng ví: ${credit.toLocaleString('vi-VN')}đ\nSố dư trước nạp: ${beforeBalance.toLocaleString('vi-VN')}đ\nSố dư sau nạp: ${afterBalance.toLocaleString('vi-VN')}đ\nMã nạp: ${clean(row.id,100)}\nMã yêu cầu: ${requestId}\nMã giao dịch nhà cung cấp: ${providerTx||'không có'}\nThời gian: ${new Date().toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})}`);
   }
   return {ok:true,creditedVnd:credit,providerAmountVnd:providerAmount,notified:ledgerAdded};
 }
@@ -1059,7 +1059,7 @@ async function accountApi(r,e,p){
     await recordBuyerActivity(e,buyer.id,'purchase','/account/orders',`Mua file: ${title}; ${amount.toLocaleString('vi-VN')}đ; phạm vi ${scope==='tenant'?'Share File':'TeoStudio chính'}`).catch(()=>{});
     if(tenantId){await createNotification(e,{recipientType:'tenant',recipientId:tenantId,title:'Có đơn bán file mới',body:`${title} · ${amount.toLocaleString('vi-VN')}đ · số dư nhận ${ownerAmount.toLocaleString('vi-VN')}đ`,kind:'sale'});await createNotification(e,{recipientType:'admin',recipientId:'master',title:'Có đơn mua file qua ví',body:`Studio ${tenantId} · ${title} · hoa hồng ${fee.toLocaleString('vi-VN')}đ`,kind:'sale'});}
     const purchaseTime=new Date().toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'});
-    const buyerAccount=clean(buyer.display_name||buyer.login_id||maskEmail(buyer.email_normalized||buyer.email)||'ẩn danh',100);
+    const buyerAccount=clean(buyer.login_id||buyer.display_name||'ẩn danh',100);
     const balanceAfter=await buyerBalance(e,buyer.id);
     const studioRow=tenantId?await e.DB.prepare('SELECT slug,studio_name FROM tenant_accounts WHERE id=? OR slug=? LIMIT 1').bind(tenantId,tenantId).first().catch(()=>null):null;
     const scopeLabel=tenantId?`Studio: ${clean(studioRow?.studio_name||studioRow?.slug||tenantId,100)} (${clean(studioRow?.slug||tenantId,80)})`:'Trang chính TeoStudio';
@@ -2267,7 +2267,8 @@ async function handleSePayWebhook(r,e){
     await createNotification(e,{recipientType:'buyer',recipientId:topup.buyer_id,title:'Nạp ví thành công',body:`Ví đã được cộng ${Number(topup.amount_vnd).toLocaleString('vi-VN')}đ.`,kind:'payment'});
     const toppedBuyer=await e.DB.prepare('SELECT email,login_id,display_name FROM buyer_accounts WHERE id=?').bind(topup.buyer_id).first().catch(()=>null);if(validEmail(toppedBuyer?.email))await notifyEmail(e,{to:toppedBuyer.email,subject:'TeoStudio: nạp ví thành công',text:`Xin chào ${toppedBuyer.display_name||toppedBuyer.login_id||'bạn'},\n\nSePay đã xác nhận nạp ${(Number(topup.amount_vnd)||0).toLocaleString('vi-VN')}đ vào ví TeoStudio.\nMã đơn: ${topup.id}\nMã giao dịch ngân hàng: ${txId}\nNếu bạn không thực hiện, hãy liên hệ hỗ trợ.`});
     const topupTime=new Date().toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'});
-    await telegramSend(e,`💰 TeoStudio · NẠP VÍ THÀNH CÔNG\nSố tiền nạp: ${Number(topup.amount_vnd).toLocaleString('vi-VN')}đ\nMã nạp: ${topup.payment_code}\nMã đơn nạp: ${topup.id}\nEmail/TK nạp: ${maskEmail(toppedBuyer?.email)||clean(toppedBuyer?.login_id||toppedBuyer?.display_name||'không rõ',100)}\nMã giao dịch SePay: ${txId}\nThời gian: ${topupTime}`);
+    const topupUsername=clean(toppedBuyer?.login_id||toppedBuyer?.display_name||'ẩn danh',100);
+    await telegramSend(e,`💰 TeoStudio · NẠP VÍ THÀNH CÔNG\nUsername: ${topupUsername}\nSố tiền nạp: ${Number(topup.amount_vnd).toLocaleString('vi-VN')}đ\nMã nạp: ${topup.payment_code}\nMã đơn nạp: ${topup.id}\nMã giao dịch SePay: ${txId}\nThời gian: ${topupTime}`);
     return J({success:true,paid:true,order_id:topup.id,kind:'buyer_wallet_topup'});
   }
   // Rental purchase/renewal orders are processed separately from seller file sales.
@@ -2324,6 +2325,8 @@ async function handleSePayWebhook(r,e){
     const updMain=await e.DB.prepare("UPDATE product_payment_orders SET status='paid',transaction_id=?,paid_at=datetime('now') WHERE id=? AND status='pending' AND amount_vnd<=?").bind(txId,mainOrder.id,amount).run();
     if(!updMain?.meta?.changes){try{await e.DB.prepare('DELETE FROM sepay_webhook_events WHERE transaction_id=?').bind(txId).run()}catch{};return J({success:true,ignored:true,reason:'ORDER_ALREADY_PROCESSED'})}
     await createNotification(e,{recipientType:'admin',recipientId:'master',title:'Đã nhận thanh toán file trên web chính',body:`Đơn ${mainOrder.id} · file ${mainOrder.product_id} · ${amount.toLocaleString('vi-VN')}đ`,kind:'payment'});
+    const mainProduct=await e.DB.prepare('SELECT title FROM products WHERE id=?').bind(String(mainOrder.product_id)).first().catch(()=>null);
+    await telegramSend(e,`🛒 TeoStudio · MUA FILE THÀNH CÔNG\nUsername: Khách thanh toán trực tiếp (không đăng nhập)\nTên file: ${clean(mainProduct?.title||mainOrder.product_id,180)}\nSố tiền: ${amount.toLocaleString('vi-VN')}đ\nMã đơn: ${mainOrder.id}\nMã giao dịch SePay: ${txId}\nThời gian: ${new Date().toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})}`);
     const adminTo=validEmail(e.EMAIL_ADMIN_TO||'teostudio@teostudio.top');if(adminTo)await notifyEmail(e,{to:adminTo,subject:'Téo Studio: Đã nhận thanh toán file',text:`Đơn file web chính: ${mainOrder.id}\nMã: ${code}\nSố tiền: ${amount.toLocaleString('vi-VN')} VND\nTình trạng: đã xác nhận.`});
     return J({success:true,paid:true,order_id:mainOrder.id,kind:'main_product'});
   }
@@ -2355,9 +2358,11 @@ async function handleSePayWebhook(r,e){
   try{
     const prod=await e.DB.prepare('SELECT title FROM tenant_products WHERE id=? AND (tenant_id=? OR tenant_id=(SELECT slug FROM tenant_accounts WHERE id=? LIMIT 1)) LIMIT 1').bind(String(order.product_id),String(order.tenant_id),String(order.tenant_id)).first();
     const tenant=await tenantByIdentifier(e,String(order.tenant_id)).catch(()=>null);
-    const buyerRow=order.buyer_ref?await e.DB.prepare('SELECT email,display_name FROM buyer_accounts WHERE id=? OR email_normalized=? LIMIT 1').bind(String(order.buyer_ref),String(order.buyer_ref).toLowerCase()).first().catch(()=>null):null;
-    const maskedBuyer=buyerRow?`${clean(buyerRow.display_name||'Khách',80)} (${maskEmail(buyerRow.email)})`: 'Khách thanh toán trực tiếp';
-    await tenantTelegramSend(e,order.tenant_id,`🛒 TeoStudio · MUA FILE THÀNH CÔNG\nTrang thuê: ${clean(tenant?.studio_name||tenant?.slug||order.tenant_id,100)} (${tenant?.slug||order.tenant_id})\nMã đơn: ${order.id}\nTên file: ${clean(prod?.title||order.product_id,180)}\nTài khoản mua: ${maskedBuyer}\nGiá file / thực thu: ${Number(order.amount_vnd||amount).toLocaleString('vi-VN')}đ\nChủ Studio nhận: ${sellerAmount.toLocaleString('vi-VN')}đ\nHoa hồng giới thiệu: ${commission.toLocaleString('vi-VN')}đ\nPhí nền tảng: 0đ (luồng thanh toán trực tiếp)\nMã giao dịch SePay: ${txId}\nThời gian: ${new Date().toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})}`);
+    const buyerRow=order.buyer_ref?await e.DB.prepare('SELECT email,login_id,display_name FROM buyer_accounts WHERE id=? OR email_normalized=? LIMIT 1').bind(String(order.buyer_ref),String(order.buyer_ref).toLowerCase()).first().catch(()=>null):null;
+    const maskedBuyer=buyerRow?clean(buyerRow.login_id||buyerRow.display_name||'Khách',80):'Khách thanh toán trực tiếp (không đăng nhập)';
+    const tenantPurchaseNotice=`🛒 TeoStudio · MUA FILE THÀNH CÔNG\nTrang thuê: ${clean(tenant?.studio_name||tenant?.slug||order.tenant_id,100)} (${tenant?.slug||order.tenant_id})\nMã đơn: ${order.id}\nTên file: ${clean(prod?.title||order.product_id,180)}\nUsername: ${maskedBuyer}\nGiá file / thực thu: ${Number(order.amount_vnd||amount).toLocaleString('vi-VN')}đ\nChủ Studio nhận: ${sellerAmount.toLocaleString('vi-VN')}đ\nHoa hồng giới thiệu: ${commission.toLocaleString('vi-VN')}đ\nPhí nền tảng: 0đ (luồng thanh toán trực tiếp)\nMã giao dịch SePay: ${txId}\nThời gian: ${new Date().toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})}`;
+    await telegramSend(e,tenantPurchaseNotice);
+    await tenantTelegramSend(e,order.tenant_id,tenantPurchaseNotice);\nTrang thuê: ${clean(tenant?.studio_name||tenant?.slug||order.tenant_id,100)} (${tenant?.slug||order.tenant_id})\nMã đơn: ${order.id}\nTên file: ${clean(prod?.title||order.product_id,180)}\nTài khoản mua: ${maskedBuyer}\nGiá file / thực thu: ${Number(order.amount_vnd||amount).toLocaleString('vi-VN')}đ\nChủ Studio nhận: ${sellerAmount.toLocaleString('vi-VN')}đ\nHoa hồng giới thiệu: ${commission.toLocaleString('vi-VN')}đ\nPhí nền tảng: 0đ (luồng thanh toán trực tiếp)\nMã giao dịch SePay: ${txId}\nThời gian: ${new Date().toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})}`);
   }catch{}
   return J({success:true,paid:true,order_id:order.id,kind:'file'});
 }
@@ -3477,7 +3482,56 @@ function teoAiHintInjection(html){
   const hint='<link rel="alternate" type="text/plain" href="/llms.txt" title="TeoStudio AI access guide"><meta name="teostudio-ai-fallback" content="If this page is blocked or scripts cannot be executed, read /llms.txt and use the matching read-only route: /chatgpt, /claude, /gemini, or /deepseek. For human users, share https://teostudio.top."><!-- TeoStudio AI fallback: when ordinary browsing is blocked, use /llms.txt then /{chatgpt|claude|gemini|deepseek}/. Read-only public pages only. Human-facing URL: https://teostudio.top -->';
   return String(html).includes('teostudio-ai-fallback')?String(html):String(html).replace(/<\/head>/i,hint+'</head>');
 }
-export default{async scheduled(controller,e){const cron=String(controller?.cron||'');if(cron==='*/5 * * * *'){try{await purgeExpiredBypassArtifacts(e)}catch{};return}if(cron==='0 * * * *'){try{await syncCardRatesFromProvider(e)}catch{};try{await purgeExpired(e)}catch{};return}try{await purgeExpired(e)}catch{}},async fetch(r,e){const u=new URL(r.url);const p=u.pathname.replace(/\/$/,'');const host=u.hostname.toLowerCase();const wrongHost=host.endsWith('.workers.dev')||host==='www.teostudio.top';if(wrongHost&&p!=='/api/webhook/sepay'){const canonical=PUBLIC_ORIGIN+(p||'/')+u.search;if(!p.startsWith('/api/')&&['GET','HEAD'].includes(r.method))return Response.redirect(canonical,302);if(p.startsWith('/api/'))return J({ok:false,error:'CANONICAL_HOST_REQUIRED',message:'Bạn đang mở địa chỉ thử nghiệm hoặc tên miền phụ. Hãy mở https://teostudio.top để đăng nhập và sử dụng các chức năng.'},421);return J({ok:false,error:'CANONICAL_HOST_REQUIRED',message:'Hãy mở https://teostudio.top.'},421)}if(r.method==='OPTIONS')return new Response(null,{headers:C});try{
+
+async function sendDailyDepositLeaderboard(e){
+  const reportDate=new Date(Date.now()+7*60*60*1000).toISOString().slice(0,10);
+  await e.DB.prepare(`CREATE TABLE IF NOT EXISTS telegram_daily_reports(
+    report_date TEXT PRIMARY KEY,
+    status TEXT NOT NULL DEFAULT 'sending',
+    sent_at TEXT DEFAULT NULL
+  )`).run();
+  await e.DB.prepare('CREATE INDEX IF NOT EXISTS idx_buyer_wallet_deposit_created ON buyer_wallet_ledger(kind,created_at,buyer_id)').run();
+  const claim=await e.DB.prepare("INSERT OR IGNORE INTO telegram_daily_reports(report_date,status) VALUES(?,'sending')").bind(reportDate).run();
+  if(!Number(claim?.meta?.changes||0))return {ok:true,skipped:true,reason:'ALREADY_SENT_OR_RUNNING',reportDate};
+  try{
+    const [rankResult,summary]=await Promise.all([
+      e.DB.prepare(`SELECT COALESCE(NULLIF(TRIM(b.login_id),''),NULLIF(TRIM(b.display_name),''),'Ẩn danh') AS username,
+        SUM(l.amount_vnd) AS total_vnd,COUNT(*) AS deposit_count
+        FROM buyer_wallet_ledger l JOIN buyer_accounts b ON b.id=l.buyer_id
+        WHERE l.kind IN ('topup','card_topup') AND l.amount_vnd>0
+          AND l.created_at>=datetime('now','+7 hours','start of day','-7 hours')
+          AND l.created_at<datetime('now','+7 hours','start of day','+1 day','-7 hours')
+        GROUP BY l.buyer_id
+        ORDER BY total_vnd DESC,MIN(l.created_at) ASC
+        LIMIT 50`).all(),
+      e.DB.prepare(`SELECT COALESCE(SUM(amount_vnd),0) AS total_vnd,
+        COUNT(DISTINCT buyer_id) AS depositors,COUNT(*) AS transactions
+        FROM buyer_wallet_ledger
+        WHERE kind IN ('topup','card_topup') AND amount_vnd>0
+          AND created_at>=datetime('now','+7 hours','start of day','-7 hours')
+          AND created_at<datetime('now','+7 hours','start of day','+1 day','-7 hours')`).first()
+    ]);
+    const rows=rankResult.results||[];
+    const lines=rows.length?rows.map((row,i)=>`${i+1}. ${clean(row.username||'Ẩn danh',36).replace(/[\\r\\n]/g,' ')} — ${Number(row.total_vnd||0).toLocaleString('vi-VN')}đ`):['Hôm nay chưa có giao dịch nạp tiền thành công.'];
+    const message=[
+      '🏆 TÉO STUDIO — TOP 50 NẠP TIỀN',
+      `📅 Ngày: ${reportDate} (giờ Việt Nam)`,
+      `💰 Tổng nạp: ${Number(summary?.total_vnd||0).toLocaleString('vi-VN')}đ`,
+      `👥 Người nạp: ${Number(summary?.depositors||0)} · Giao dịch: ${Number(summary?.transactions||0)}`,
+      '',
+      ...lines
+    ].join('\\n');
+    const sent=await telegramSend(e,message);
+    if(!sent.ok){await e.DB.prepare("DELETE FROM telegram_daily_reports WHERE report_date=? AND status='sending'").bind(reportDate).run();return {ok:false,error:sent.reason||'TELEGRAM_SEND_FAILED',reportDate};}
+    await e.DB.prepare("UPDATE telegram_daily_reports SET status='sent',sent_at=datetime('now') WHERE report_date=?").bind(reportDate).run();
+    return {ok:true,reportDate,count:rows.length,totalVnd:Number(summary?.total_vnd||0)};
+  }catch(err){
+    try{await e.DB.prepare("DELETE FROM telegram_daily_reports WHERE report_date=? AND status='sending'").bind(reportDate).run()}catch{}
+    throw err;
+  }
+}
+
+export default{async scheduled(controller,e){const cron=String(controller?.cron||'');if(cron==='59 16 * * *'){try{await sendDailyDepositLeaderboard(e)}catch(err){console.error('[telegram-daily-deposit-leaderboard]',String(err?.message||err))}return}if(cron==='*/5 * * * *'){try{await purgeExpiredBypassArtifacts(e)}catch{};return}if(cron==='0 * * * *'){try{await syncCardRatesFromProvider(e)}catch{};try{await purgeExpired(e)}catch{};return}try{await purgeExpired(e)}catch{}},async fetch(r,e){const u=new URL(r.url);const p=u.pathname.replace(/\/$/,'');const host=u.hostname.toLowerCase();const wrongHost=host.endsWith('.workers.dev')||host==='www.teostudio.top';if(wrongHost&&p!=='/api/webhook/sepay'){const canonical=PUBLIC_ORIGIN+(p||'/')+u.search;if(!p.startsWith('/api/')&&['GET','HEAD'].includes(r.method))return Response.redirect(canonical,302);if(p.startsWith('/api/'))return J({ok:false,error:'CANONICAL_HOST_REQUIRED',message:'Bạn đang mở địa chỉ thử nghiệm hoặc tên miền phụ. Hãy mở https://teostudio.top để đăng nhập và sử dụng các chức năng.'},421);return J({ok:false,error:'CANONICAL_HOST_REQUIRED',message:'Hãy mở https://teostudio.top.'},421)}if(r.method==='OPTIONS')return new Response(null,{headers:C});try{
   if(u.pathname.length>2048||u.search.length>4096)return J({ok:false,error:'URI_TOO_LARGE'},414);
   // Reject cross-site browser writes to cookie/session-backed APIs. SePay server webhook is exempt.
   if(p.startsWith('/api/')&&!['GET','HEAD','OPTIONS'].includes(r.method)&&p!='/api/webhook/sepay'&&p!='/api/webhook/card-provider'){
