@@ -2362,7 +2362,7 @@ async function handleSePayWebhook(r,e){
     const maskedBuyer=buyerRow?clean(buyerRow.login_id||buyerRow.display_name||'Khách',80):'Khách thanh toán trực tiếp (không đăng nhập)';
     const tenantPurchaseNotice=`🛒 TeoStudio · MUA FILE THÀNH CÔNG\nTrang thuê: ${clean(tenant?.studio_name||tenant?.slug||order.tenant_id,100)} (${tenant?.slug||order.tenant_id})\nMã đơn: ${order.id}\nTên file: ${clean(prod?.title||order.product_id,180)}\nUsername: ${maskedBuyer}\nGiá file / thực thu: ${Number(order.amount_vnd||amount).toLocaleString('vi-VN')}đ\nChủ Studio nhận: ${sellerAmount.toLocaleString('vi-VN')}đ\nHoa hồng giới thiệu: ${commission.toLocaleString('vi-VN')}đ\nPhí nền tảng: 0đ (luồng thanh toán trực tiếp)\nMã giao dịch SePay: ${txId}\nThời gian: ${new Date().toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})}`;
     await telegramSend(e,tenantPurchaseNotice);
-    await tenantTelegramSend(e,order.tenant_id,tenantPurchaseNotice);\nTrang thuê: ${clean(tenant?.studio_name||tenant?.slug||order.tenant_id,100)} (${tenant?.slug||order.tenant_id})\nMã đơn: ${order.id}\nTên file: ${clean(prod?.title||order.product_id,180)}\nTài khoản mua: ${maskedBuyer}\nGiá file / thực thu: ${Number(order.amount_vnd||amount).toLocaleString('vi-VN')}đ\nChủ Studio nhận: ${sellerAmount.toLocaleString('vi-VN')}đ\nHoa hồng giới thiệu: ${commission.toLocaleString('vi-VN')}đ\nPhí nền tảng: 0đ (luồng thanh toán trực tiếp)\nMã giao dịch SePay: ${txId}\nThời gian: ${new Date().toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})}`);
+    await tenantTelegramSend(e,order.tenant_id,tenantPurchaseNotice);
   }catch{}
   return J({success:true,paid:true,order_id:order.id,kind:'file'});
 }
