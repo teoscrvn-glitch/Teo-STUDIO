@@ -1,0 +1,8 @@
+/* TeoStudio splash: lightweight CSS/SVG boot intro, no video or external dependency. */
+(()=>{const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduced)return;
+const KEY='teo_boot_seen_v1',now=Date.now();try{const seen=Number(sessionStorage.getItem(KEY)||0);if(seen&&now-seen<300000)return;sessionStorage.setItem(KEY,String(now));}catch{}
+const mount=()=>{if(!document.body||document.getElementById('teoBoot'))return;const el=document.createElement('div');el.id='teoBoot';el.setAttribute('role','status');el.setAttribute('aria-label','TeoStudio đang khởi động');el.innerHTML='<div class="teo-boot-hud" aria-hidden="true"><i class="teo-boot-corner a"></i><i class="teo-boot-corner b"></i><i class="teo-boot-corner c"></i><i class="teo-boot-corner d"></i></div><div class="teo-boot-center"><div class="teo-boot-emblem"><img src="/assets/brand/logo-mark.svg" alt=""><span class="teo-boot-scan"></span></div><div class="teo-boot-name">TEOSTUDIO</div><div class="teo-boot-sub">DIGITAL RESOURCE SYSTEM</div><div class="teo-boot-loading"><span>INITIALIZING</span><span class="teo-boot-bar"><i></i></span></div></div><div class="teo-boot-meta">CREATIVE · TECHNOLOGY · COMMUNITY</div>';document.body.appendChild(el);
+const finish=()=>{if(!el.isConnected)return;el.classList.add('teo-boot-out');window.setTimeout(()=>el.remove(),760)};
+window.setTimeout(finish,2050);window.addEventListener('pageshow',()=>{if(document.readyState==='complete')window.setTimeout(finish,2050)},{once:true});};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+})();
