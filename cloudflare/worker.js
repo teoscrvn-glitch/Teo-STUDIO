@@ -1509,7 +1509,7 @@ async function normalizeTenantRow(e,x){
   return {...x,id:key,slug:x.slug ?? x.tenant_id ?? key};
 }
 function tenantKeyValues(t){const vals=[t?.id,t?.tenant_id,t?.slug].map(v=>clean(v,100)).filter(Boolean);return [...new Set(vals)];}
-function tenantInSql(t){const vals=tenantKeyValues(t);return {clause:vals.length?`tenant_id IN (${vals.map(()=>'?').join(',')})`:'tenant_id=?',vals:vals.length?vals:['']};}
+function tenantInSql(t,alias=''){const column=alias?`${alias}.tenant_id`:'tenant_id',vals=tenantKeyValues(t);return {clause:vals.length?`${column} IN (${vals.map(()=>'?').join(',')})`:`${column}=?`,vals:vals.length?vals:['']};}
 async function ensureTenantSchema(e){
   if(tenantSchemaReady)return tenantSchemaReady;
   tenantSchemaReady=(async()=>{
@@ -3301,7 +3301,7 @@ async function shortlinkCampaignList(e,scope,tenant=null){
     const rows=(await e.DB.prepare(`SELECT p.id,p.title,p.game,p.thumb,p.views,p.visible,p.ad_enabled,c.title AS campaign_title,c.subtitle AS campaign_subtitle,c.finish_label,c.final_url,c.steps_json,c.enabled AS campaign_enabled FROM products p LEFT JOIN shortlink_campaigns c ON c.scope='main' AND c.tenant_id='' AND c.product_id=p.id ORDER BY p.updated_at DESC LIMIT 500`).all()).results||[];
     return rows.map(x=>({...x,campaign:x.campaign_enabled===null?null:{enabled:Number(x.campaign_enabled)===1,title:x.campaign_title,subtitle:x.campaign_subtitle,finishLabel:x.finish_label,finalUrl:x.final_url,steps:parseJsonArray(x.steps_json)}}));
   }
-  const k=tenantInSql(tenant),rows=(await e.DB.prepare(`SELECT p.id,p.title,p.game,p.thumb,p.views,p.visible,p.ad_enabled,c.title AS campaign_title,c.subtitle AS campaign_subtitle,c.finish_label,c.final_url,c.steps_json,c.enabled AS campaign_enabled FROM tenant_products p LEFT JOIN shortlink_campaigns c ON c.scope='tenant' AND c.tenant_id=? AND c.product_id=p.id WHERE ${k.clause} ORDER BY p.updated_at DESC LIMIT 500`).bind(String(tenant.id),...k.vals).all()).results||[];
+  const k=tenantInSql(tenant,'p'),rows=(await e.DB.prepare(`SELECT p.id,p.title,p.game,p.thumb,p.views,p.visible,p.ad_enabled,c.title AS campaign_title,c.subtitle AS campaign_subtitle,c.finish_label,c.final_url,c.steps_json,c.enabled AS campaign_enabled FROM tenant_products p LEFT JOIN shortlink_campaigns c ON c.scope='tenant' AND c.tenant_id=? AND c.product_id=p.id WHERE ${k.clause} ORDER BY p.updated_at DESC LIMIT 500`).bind(String(tenant.id),...k.vals).all()).results||[];
   return rows.map(x=>({...x,campaign:x.campaign_enabled===null?null:{enabled:Number(x.campaign_enabled)===1,title:x.campaign_title,subtitle:x.campaign_subtitle,finishLabel:x.finish_label,finalUrl:x.final_url,steps:parseJsonArray(x.steps_json)}}));
 }
 async function saveShortlinkCampaign(e,scope,tenant,productId,input){
