@@ -22,6 +22,12 @@ def experience_assets_missing(p):
     if p.name == 'index.html':
         bundle=(front/'assets/css/core-home-v61.css').read_text()
         return 'BEGIN page-home.css' not in bundle or 'BEGIN teo-experience.css' in bundle
+    if p.name == '2.html':
+        bundle=(front/'assets/css/core-2-v62.css').read_text()
+        return 'BEGIN teo-experience.css' not in bundle
+    if p.name == 'intro.html':
+        bundle=(front/'assets/css/core-intro-v62.css').read_text()
+        return 'BEGIN teo-experience.css' not in bundle
     if p.name == 'account.html':
         bundle=(front/'assets/css/core-account-v61.css').read_text()
         return 'BEGIN teo-experience.css' not in bundle

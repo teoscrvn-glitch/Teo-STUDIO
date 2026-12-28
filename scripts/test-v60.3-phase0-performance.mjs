@@ -17,6 +17,10 @@ for(const page of ['index.html','2.html','admin.html','tenant-admin.html','selle
   assert.ok(html.includes('core-account-v61.css?v=60.9'),'account.html: account bundle missing');
   const bundle=fs.readFileSync('frontend/assets/css/core-account-v61.css','utf8');
   assert.ok(bundle.includes('BEGIN performance-guard.css'),'account CSS bundle must retain performance guard');
+ }else if(page==='2.html'){
+  assert.ok(html.includes('core-2-v62.css?v=62.0'),'2.html: V62 bundle missing');
+  const bundle=fs.readFileSync('frontend/assets/css/core-2-v62.css','utf8');
+  assert.ok(bundle.includes('BEGIN performance-guard.css'),'2.html V62 bundle must retain performance guard');
  }else assert.ok(html.includes('performance-guard.css?v=60.9'),`${page}: performance CSS missing`);
  assert.ok(html.includes('performance-guard.js?v=60.9'),`${page}: performance JS missing`);
 }

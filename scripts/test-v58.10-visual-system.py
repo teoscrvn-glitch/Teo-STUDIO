@@ -32,6 +32,16 @@ for p in htmls:
         assert 'core-account-v61.css?v=60.9' in s and 'shell-v61.css?v=60.9' in s, 'account.html missing V61 page bundle/shell'
         bundle=(front/'assets/css/core-account-v61.css').read_text()
         assert 'BEGIN teo-visual-system.css' in bundle and 'teo-visual-system.js?v=60.9' in s, 'account visual system must remain wired after bundling'
+    elif p.name == '2.html':
+        bundle=(front/'assets/css/core-2-v62.css').read_text()
+        for asset in ['BEGIN teo-visual-system.css', 'BEGIN teo-experience.css', 'BEGIN community-dock.css', 'BEGIN performance-guard.css', 'BEGIN catalog-mobile-v609.css']:
+            assert asset in bundle, f'2.html V62 CSS bundle missing {asset}'
+        assert 'teo-visual-system.js?v=60.9' in s, '2.html visual system JS must remain wired'
+    elif p.name == 'intro.html':
+        bundle=(front/'assets/css/core-intro-v62.css').read_text()
+        for asset in ['BEGIN teo-visual-system.css', 'BEGIN teo-experience.css', 'BEGIN community-dock.css', 'BEGIN performance-guard.css']:
+            assert asset in bundle, f'intro.html V62 CSS bundle missing {asset}'
+        assert 'teo-visual-system.js?v=60.9' in s, 'intro.html visual system JS must remain wired'
     elif p.name in {'detail.html', 'product-detail-view.html'}:
         # Step 2 migration: new page-specific design replaces legacy visual CSS.
         for asset in ['detail-foundation.css?v=60.9', 'membership-commerce.css?v=60.9', 'page-detail.css?v=60.9']:

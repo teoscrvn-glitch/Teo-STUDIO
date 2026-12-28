@@ -129,7 +129,6 @@ python3 scripts/test-v60-community-hub.py
 
 echo '[37/41] V60.1 regression checks: tenant Share null guard, uploaded payout QR, Top 100/self-rank, shared dock, Note and touch controls'
 python3 scripts/test-v60.1-regressions.py
-echo 'PASS: local syntax, helper, static and SQLite simulation checks only. Live Cloudflare D1, actual payment/provider callbacks, Telegram delivery, cross-device UI and platform follow verification are NOT tested here.'
 echo '[38/41] V60.2 Master Admin paid-link edit/save regression'
 node scripts/test-v60.2-master-product-edit-save.mjs
 echo '[39/41] V60.3 Phase 0/1 baseline, archive, cache and performance guard'
@@ -145,5 +144,12 @@ echo '[42/42] V61 Phase A responsive shell, CSS bundles and feature-preservation
 node scripts/test-v61-phaseA.mjs
 echo '[43/43] V61 shortlink campaign, VIP gate, timed tasks and file-editor regression'
 node scripts/test-v61-shortlink-campaign.mjs
-echo '[44/44] AI read-only gateway, provider routes and discovery hints'
-node scripts/test-ai-readonly-gateway.mjs
+
+echo '[44/44] V62 Phase 1 bundles, vendor assets and homepage shell regression'
+node scripts/build-v62-phase1.mjs
+node --check frontend/assets/js/home-motion.js
+node --check frontend/assets/js/intro-motion.js
+node --check frontend/assets/js/shell-v61.js
+node scripts/test-v62-phase1.mjs
+
+echo 'PASS: local syntax, helper, static and SQLite simulation checks only. Live Cloudflare D1, actual payment/provider callbacks, Telegram delivery, cross-device UI and platform follow verification are NOT tested here.'

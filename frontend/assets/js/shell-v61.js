@@ -9,7 +9,7 @@
   const icon = name => `<svg class="i" aria-hidden="true"><use href="/assets/icons.svg#${name}"></use></svg>`;
   const groups = [
     { label: 'KHÁM PHÁ', links: [
-      ['/2', 'Trang chủ', 'home', 'home'], ['/#products', 'Tài nguyên', 'folder', 'resources'], ['/rankings.html?return=%2F2', 'Xếp hạng', 'chart', 'rankings']
+      ['/2', 'Trang chủ', 'home', 'home'], ['/2#products', 'Tài nguyên', 'folder', 'resources'], ['/rankings.html?return=%2F2', 'Xếp hạng', 'chart', 'rankings']
     ]},
     { label: 'TÀI KHOẢN', links: [
       ['/account.html', 'Tài khoản', 'user', 'account'], ['/account.html?tab=orders', 'Đơn mua', 'download', 'orders']
@@ -25,7 +25,7 @@
   const currentPath = location.pathname.replace(/\/$/, '') || '/';
   const isHome = currentPath === '/' || currentPath === '/2' || currentPath === '/index.html';
   const isAccount = currentPath.endsWith('/account.html');
-  const activeKey = isHome ? 'home' : isAccount ? (new URLSearchParams(location.search).get('tab') === 'orders' ? 'orders' : 'account') : currentPath.includes('rankings') ? 'rankings' : currentPath.includes('seller') ? 'seller' : currentPath.includes('rent') ? 'studio' : currentPath.includes('earn') ? 'earn' : '';
+  const activeKey = isHome ? 'home' : currentPath.endsWith('/topup.html') ? 'topup' : isAccount ? (new URLSearchParams(location.search).get('tab') === 'orders' ? 'orders' : 'account') : currentPath.includes('rankings') ? 'rankings' : currentPath.includes('seller') ? 'seller' : currentPath.includes('rent') ? 'studio' : currentPath.includes('earn') ? 'earn' : '';
 
   const sidebar = document.createElement('aside');
   sidebar.className = 'ts-sidebar';
@@ -36,14 +36,18 @@
     <nav class="ts-sidebar-nav" aria-label="Điều hướng chính">
       ${groups.map(group => `<section class="ts-nav-group"><span class="ts-nav-label">${group.label}</span>${group.links.map(([href,label,ico,key]) => `<a class="ts-nav-link${activeKey === key ? ' is-active' : ''}" href="${href}"${activeKey === key ? ' aria-current="page"' : ''} title="${label}">${icon(ico)}<span>${label}</span></a>`).join('')}</section>`).join('')}
     </nav>
-    <div class="ts-sidebar-foot"><span class="ts-status-dot"></span><span>Hệ thống tài nguyên</span><small>V61</small></div>`;
+    <div class="ts-sidebar-foot"><span class="ts-status-dot"></span><span>Hệ thống tài nguyên</span><small>V62</small></div>`;
   body.insertBefore(sidebar, body.firstChild);
 
   const mobile = document.createElement('nav');
   mobile.className = 'ts-bottomnav';
   mobile.setAttribute('aria-label', 'Điều hướng nhanh');
   mobile.innerHTML = [
-    ['/2', 'Trang chủ', 'home', 'home'], ['/#products', 'Tìm kiếm', 'search', 'search'], ['/account.html?tab=orders', 'Đơn mua', 'download', 'orders'], ['/account.html', 'Tài khoản', 'user', 'account']
+    ['/2', 'Trang chủ', 'home', 'home'],
+    ['/2?focus=search', 'Tìm', 'search', 'search'],
+    ['/topup.html', 'Nạp ví', 'wallet', 'topup'],
+    ['/account.html?tab=orders', 'Đơn mua', 'download', 'orders'],
+    ['/account.html', 'Tài khoản', 'user', 'account']
   ].map(([href,label,ico,key]) => `<a href="${href}" class="ts-bottomnav-link${activeKey === key ? ' is-active' : ''}"${activeKey === key ? ' aria-current="page"' : ''}>${icon(ico)}<span>${label}</span></a>`).join('');
   body.appendChild(mobile);
 
@@ -56,7 +60,7 @@
     else location.href = '/2?focus=search';
   };
   searchTrigger?.addEventListener('click', focusSearch);
-  mobile.querySelector('a[href="/#products"]')?.addEventListener('click', event => {
+  mobile.querySelector('a[href="/2?focus=search"]')?.addEventListener('click', event => {
     if (isHome) { event.preventDefault(); document.querySelector('#searchInput')?.focus({ preventScroll: true }); document.querySelector('#products')?.scrollIntoView({ behavior: 'smooth' }); }
   });
   addEventListener('keydown', event => {

@@ -16,7 +16,9 @@ for(const name of fs.readdirSync(front)){if(!name.endsWith('.html'))continue;con
   s=s.replace(/(<meta name="teo-(?:experience|visual|frontend)-version" content=")[^"]*(")/g,`$1${buildId}$2`);
   // Preserve explicit hotfix cache IDs newer than the base build identity.
   s=s.replace(/((?:href|src)=["'][^"']+\.(?:css|js))\?v=([^"']*)(["'])/gi,(all,prefix,existing,quote)=>{
-    if(/[?&](?:patch|rev|build)=[^&\"']+/i.test(all))return all;
+    // Vendor library versions (for example GSAP 3.15.1 and Driver.js 1.14.0)
+    // are package versions, not the application cache ID. Preserve them.
+    if (/\/assets\/vendor\//i.test(prefix)) return all;
     const current=parseFloat(existing),base=parseFloat(cacheId);
     return Number.isFinite(current)&&Number.isFinite(base)&&current>base?all:`${prefix}?v=${cacheId}${quote}`;
   });

@@ -8,6 +8,9 @@ for page in ('index.html', '2.html', 'share.html'):
     if page == 'index.html':
         bundle = (front / 'assets/css/core-home-v61.css').read_text()
         assert 'BEGIN catalog-mobile-v609.css' in bundle, f'{page}: missing shared catalog CSS from V61 bundle'
+    elif page == '2.html':
+        bundle = (front / 'assets/css/core-2-v62.css').read_text()
+        assert 'BEGIN catalog-mobile-v609.css' in bundle, f'{page}: missing shared catalog CSS from V62 bundle'
     else:
         assert 'catalog-mobile-v609.css?v=60.9' in html, f'{page}: missing shared catalog CSS'
 
