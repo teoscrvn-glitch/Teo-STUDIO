@@ -1,0 +1,34 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const front='frontend/';
+const home=fs.readFileSync(front+'index.html','utf8');
+const account=fs.readFileSync(front+'account.html','utf8');
+const shellJs=fs.readFileSync(front+'assets/js/shell-v61.js','utf8');
+const deviceJs=fs.readFileSync(front+'assets/js/device-v61.js','utf8');
+const shellCss=fs.readFileSync(front+'assets/css/shell-v61.css','utf8');
+const homeBundle=fs.readFileSync(front+'assets/css/core-home-v61.css','utf8');
+const accountBundle=fs.readFileSync(front+'assets/css/core-account-v61.css','utf8');
+for(const [name,html] of [['index',home],['account',account]]){
+  assert.match(html,/shell-v61\.js\?v=60\.9/,`${name}: shell JS missing`);
+  assert.match(html,/device-v61\.js\?v=60\.9/,`${name}: device detection missing`);
+  assert.match(html,/shell-v61\.css\?v=60\.9/,`${name}: shell CSS missing`);
+  assert.equal((html.match(/<link rel="stylesheet"/g)||[]).length,2,`${name}: must load two CSS requests`);
+}
+assert.match(home,/core-home-v61\.css\?v=60\.9/);
+assert.match(account,/core-account-v61\.css\?v=60\.9/);
+for(const token of ['--bg:','#07090E','--surface-1:','#0E121B','--surface-2:','#151B28','--line-strong:','#2A3550','--text:','#E8EDF7']) assert.ok(fs.readFileSync(front+'assets/css/tokens.css','utf8').includes(token),`token missing ${token}`);
+for(const feature of ['menuBtn','drawer','searchInput','productGrid','donateBtn','notificationBtn','toast']) assert.ok(home.includes(`id="${feature}"`),`home hook missing #${feature}`);
+assert.ok(account.includes('id="teoAccountMount"'),'account mount was removed');
+assert.ok(account.includes('assets/js/account.js?v=60.9'),'account controller was removed');
+assert.match(shellJs,/dataset\.tsShellReady/);
+assert.match(deviceJs,/dataset\.device/);
+assert.match(deviceJs,/dataset\.os/);
+assert.match(deviceJs,/screen\.width/,'Android desktop-site classification should use physical screen width');
+assert.match(shellCss,/\.ts-sidebar/);
+assert.match(shellCss,/\.ts-bottomnav/);
+assert.match(shellCss,/prefers-reduced-motion/);
+assert.doesNotMatch(shellCss,/!important|transition\s*:\s*all/i,'new shell CSS must not add forbidden overrides');
+for(const src of ['tokens.css','components.css','motion.css','page-home.css','catalog-mobile-v609.css']) assert.ok(homeBundle.includes(`BEGIN ${src}`),`home bundle lost ${src}`);
+for(const src of ['style.css','teo-visual-system.css','teo-experience.css','membership-commerce.css','page-account.css','performance-guard.css']) assert.ok(accountBundle.includes(`BEGIN ${src}`),`account bundle lost ${src}`);
+assert.ok(fs.existsSync(front+'preview/components.html'),'component preview missing');
+console.log('PASS V61 Phase A: home/account shell, 2 CSS requests per page, device mode, legacy page hooks/controllers retained, bundle contents, reduced motion and component preview.');

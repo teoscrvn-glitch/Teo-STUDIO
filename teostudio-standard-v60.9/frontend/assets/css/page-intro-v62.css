@@ -1,0 +1,48 @@
+/* V62 intro landing refinements — the TeoStudio Arc Blue brand. */
+.teo-intro-page{font-family:var(--font);background:var(--bg);color:var(--text)}
+.teo-intro-page .intro-header{background:rgba(7,9,14,.96);border-color:var(--line)}
+.teo-intro-page .intro-brand{font-family:var(--font);font-weight:800;letter-spacing:-.035em}
+.teo-intro-page .intro-brand>span>span{color:var(--brand-hover)}
+.teo-intro-page .intro-nav a,.teo-intro-page .intro-login{color:var(--text-2)}
+.teo-intro-page .intro-nav a:hover,.teo-intro-page .intro-login:hover{color:var(--text)}
+.teo-intro-page .intro-hero{background:radial-gradient(ellipse 60% 55% at 12% 4%,rgba(76,141,255,.14),transparent 70%),radial-gradient(ellipse 50% 45% at 95% 20%,rgba(45,212,238,.09),transparent 72%),var(--bg)}
+.teo-intro-page .intro-hero-grid{opacity:.16}
+.teo-intro-page .intro-orb{background:var(--brand);opacity:.12;filter:none}
+.teo-intro-page .intro-kicker{color:var(--brand-hover)}
+.teo-intro-page .intro-kicker i,.teo-intro-page .proof-dot{background:var(--brand)}
+.teo-intro-page .intro-title{font-family:var(--font);font-weight:800;letter-spacing:-.04em;line-height:1.17}
+.teo-intro-page .intro-title em,.teo-intro-page .intro-section-heading h2 em,.teo-intro-page .intro-cta h2 em{color:var(--brand-hover)}
+.teo-intro-page .intro-sub{max-width:58ch;color:var(--text-2);line-height:1.7}
+.teo-intro-page .intro-primary,.teo-intro-page .intro-nav-cta{background:var(--brand);border-color:var(--brand);color:var(--on-accent)}
+.teo-intro-page .intro-primary:hover,.teo-intro-page .intro-nav-cta:hover{background:var(--brand-hover);border-color:var(--brand-hover)}
+.teo-intro-page .intro-secondary{border-color:var(--line-strong);background:var(--surface-2);color:var(--text)}
+.teo-intro-page .art-window{border-color:var(--line-strong);background:var(--surface-1);box-shadow:var(--shadow-2)}
+.teo-intro-page .art-orbit{border-color:color-mix(in srgb,var(--brand) 30%,transparent)}
+.teo-intro-page .art-brand-mini,.teo-intro-page .art-window-bottom b span{color:var(--brand-hover)}
+.teo-intro-page .intro-strip{border-color:var(--line);background:var(--surface-1)}
+.teo-intro-page .intro-strip>div{border-color:var(--line)}
+.teo-intro-page .intro-strip b{color:var(--brand-hover)}
+.teo-intro-page .intro-feature{border-color:var(--line);background:var(--surface-1)}
+.teo-intro-page .intro-feature:hover{border-color:color-mix(in srgb,var(--brand) 48%,var(--line));transform:translateY(-2px)}
+.teo-intro-page .intro-feature .feature-icon{background:var(--surface-2);color:var(--brand-hover)}
+.teo-intro-page .feature-blue,.teo-intro-page .feature-teal,.teo-intro-page .feature-orange,.teo-intro-page .feature-green,.teo-intro-page .feature-sky,.teo-intro-page .feature-rose{--feature-accent:var(--brand)}
+.teo-intro-page .intro-section-heading p,.teo-intro-page .intro-feature p,.teo-intro-page .intro-cta p{color:var(--text-2)}
+.teo-intro-page .intro-cta{border-color:var(--line);background:linear-gradient(135deg,var(--surface-1),var(--surface-2))}
+.teo-intro-page .intro-footer{border-color:var(--line);background:var(--surface-1)}
+.teo-intro-page .intro-footer p,.teo-intro-page .intro-footer small{color:var(--text-3)}
+.teo-intro-page a:focus-visible{outline:2px solid var(--brand-hover);outline-offset:3px}
+@media(max-width:760px){
+  .teo-intro-page .intro-header{gap:10px;padding-inline:14px}
+  .teo-intro-page .intro-nav{display:none}
+  .teo-intro-page .intro-actions{margin-left:auto}
+  .teo-intro-page .intro-login{display:none}
+  .teo-intro-page .intro-hero{padding-top:34px}
+  .teo-intro-page .intro-title{font-size:clamp(30px,9vw,42px)}
+  .teo-intro-page .intro-hero-art{margin-top:28px;transform:none}
+  .teo-intro-page .intro-strip{grid-template-columns:1fr;gap:0}
+  .teo-intro-page .intro-strip>div{padding:12px 16px;border-bottom:1px solid var(--line)}
+  .teo-intro-page .intro-strip>div:last-child{border-bottom:0}
+  .teo-intro-page .intro-feature-grid{grid-template-columns:1fr}
+  .teo-intro-page .intro-cta{gap:18px;padding:24px}
+}
+@media(prefers-reduced-motion:reduce){.teo-intro-page .intro-feature{transition:none}}

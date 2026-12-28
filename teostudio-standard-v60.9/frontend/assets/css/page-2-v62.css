@@ -1,0 +1,30 @@
+/* V62 homepage visual layer — Arc Blue, local tokens, no remote dependencies. */
+.ts-shell-home .hero-glow-a{background:radial-gradient(ellipse at center,rgba(76,141,255,.15),transparent 72%)}
+.ts-shell-home .hero-glow-b{background:radial-gradient(ellipse at center,rgba(45,212,238,.11),transparent 72%)}
+.ts-shell-home .hero-content{width:min(100% - 44px,1200px)}
+.ts-shell-home .hero-subtitle{color:var(--text-2)}
+.ts-shell-home .search-box span{color:var(--text-3)}
+.ts-shell-home .search-box input{color:var(--text);font-family:var(--font)}
+.ts-shell-home .search-box input::placeholder{color:var(--text-3)}
+.ts-shell-home .home-stat-strip{font-variant-numeric:tabular-nums}
+.ts-shell-home .home-typewriter{font-family:var(--font);letter-spacing:.01em}
+.ts-shell-home .section-head .eyebrow{font-size:11px}
+.ts-shell-home .tag-rail .tag{color:var(--text-2)}
+.ts-shell-home .tag-rail .tag.active{color:var(--on-accent)}
+.ts-shell-home .product-card{min-width:0;transition:transform 180ms ease,border-color 180ms ease}
+@media(hover:hover) and (pointer:fine){.ts-shell-home .product-card:hover{transform:translateY(-2px)}}
+.ts-shell-home .product-card:focus-visible,.ts-shell-home .home-mode-switch a:focus-visible{outline:2px solid var(--brand-hover);outline-offset:3px}
+.ts-shell-home .section-head .mini-btn{color:var(--text-2)}
+.ts-shell-home .footer{border-top-color:var(--line);background:var(--surface-1)}
+.ts-shell-home .footer-brand-logo{width:24px;height:24px;object-fit:contain}
+.ts-shell-home .footer b{display:inline-flex;align-items:center;gap:8px;color:var(--text)}
+.ts-shell-home .load-more button{min-height:44px}
+.ts-shell-home .empty-state{border:1px dashed var(--line-strong);border-radius:14px;background:var(--surface-1)}
+@media(max-width:560px){
+  .ts-shell-home .hero-content{width:calc(100% - 28px)}
+  .ts-shell-home .hero-glow-a{width:250px;height:220px;left:-100px}
+  .ts-shell-home .hero-glow-b{width:260px;height:220px;right:-130px;top:60px}
+  .ts-shell-home .product-thumb{aspect-ratio:16/10}
+  .ts-shell-home .product-body h3{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.ts-shell-home .product-card{transition:none}}

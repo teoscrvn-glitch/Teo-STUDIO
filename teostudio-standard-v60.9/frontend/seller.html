@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="vi">
+<head><link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg"><link rel="alternate icon" type="image/png" sizes="64x64" href="/assets/brand/favicon-64.png"><link rel="apple-touch-icon" sizes="192x192" href="/assets/img/pwa-192.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="teo-experience-version" content="v60.9-mobile-catalog-ticker-navigation"><meta name="teo-visual-version" content="v60.9-mobile-catalog-ticker-navigation">
+  <meta name="teo-frontend-version" content="v60.9-mobile-catalog-ticker-navigation">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07090E"><meta name="robots" content="noindex,nofollow">
+  <title>Seller Center — TeoStudio</title>
+  
+  <link rel="preload" as="image" href="assets/img/teo/seller-hero.svg">
+  <link rel="stylesheet" href="assets/css/style.css?v=60.9">
+  <link rel="stylesheet" href="assets/css/seller-premium.css?v=60.9">
+  <link rel="stylesheet" href="assets/css/seller-performance.css?v=60.9">
+<link rel="stylesheet" href="assets/css/pre-public-polish.css?v=60.9"><link rel="stylesheet" href="/assets/css/teo-visual-system.css?v=60.9">
+<script defer src="/assets/js/teo-visual-system.js?v=60.9"></script><link rel="stylesheet" href="assets/css/teo-experience.css?v=60.9"><link rel="stylesheet" href="/assets/css/community-dock.css?v=60.9"><link rel="stylesheet" href="/assets/css/v60-theme.css?v=60.9"><link rel="stylesheet" href="/assets/css/interaction-polish-v60.css?v=60.9"><link rel="stylesheet" href="/assets/css/performance-guard.css?v=60.9"><link rel="stylesheet" href="/assets/css/global-ui.css?v=60.9"><style id="teo-navigation-v609">
+#teoGlobalRankOverlay.teo-global-rank-overlay{position:fixed;inset:0;z-index:10095;display:flex;align-items:stretch;justify-content:center;padding:clamp(0px,1vw,12px);background:rgba(4,8,15,.96)}
+#teoGlobalRankOverlay[hidden]{display:none}
+#teoGlobalRankOverlay .teo-global-rank-shell{display:flex;flex-direction:column;width:min(1180px,100%);min-width:0;height:100%;overflow:hidden;border:1px solid #263247;border-radius:14px;background:#080c13;box-shadow:0 24px 80px rgba(0,0,0,.48)}
+#teoGlobalRankOverlay .teo-global-rank-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:8px 14px;border-bottom:1px solid #202b3c;background:#0d1420;color:#f3f6fb}
+#teoGlobalRankOverlay .teo-global-rank-brand{display:flex;align-items:center;gap:10px;min-width:0}
+#teoGlobalRankOverlay .teo-global-rank-mark{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border:1px solid #35527d;border-radius:9px;background:#14243b;color:#8dbbff;font-weight:900}
+#teoGlobalRankOverlay .teo-global-rank-brand>span:last-child{display:grid;gap:2px}
+#teoGlobalRankOverlay .teo-global-rank-brand b{font-size:14px}
+#teoGlobalRankOverlay .teo-global-rank-brand small{color:#8fa0b9;font-size:10px}
+#teoGlobalRankOverlay .teo-global-rank-close{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border:1px solid #31405a;border-radius:10px;background:#151f2e;color:#eaf1fb;font-size:25px;line-height:1;cursor:pointer}
+#teoGlobalRankOverlay iframe{display:block;width:100%;height:calc(100% - 58px);flex:1 1 auto;border:0;background:#080c13}
+body.teo-global-rank-open{overflow:hidden;overscroll-behavior:none}
+@media(max-width:640px){#teoGlobalRankOverlay{padding:0}#teoGlobalRankOverlay .teo-global-rank-shell{border:0;border-radius:0}#teoGlobalRankOverlay .teo-global-rank-head{min-height:54px;padding-top:max(8px,env(safe-area-inset-top))}#teoGlobalRankOverlay iframe{height:calc(100% - 54px)}}
+
+</style></head>
+<body class="seller-body" data-seller-view="catalog">
+  <header class="seller-topbar">
+    <button class="seller-menu-btn" id="sellerMenuToggle" type="button" aria-label="Mở menu Seller" aria-expanded="false" aria-controls="sellerDrawer">☰</button>
+    <a class="seller-brand" href="/" aria-label="Quay lại trang chủ"><img src="assets/img/teostudio-icon.png" alt=""><span>Teo<span>Studio</span><small>SELLER CENTER</small></span></a>
+    <div class="seller-top-actions"><a class="seller-top-link" href="/">← Trang chủ TeoStudio</a><span class="seller-secure-label"><i></i> Kết nối bảo mật</span></div>
+  </header>
+  <div class="seller-drawer-backdrop" id="sellerDrawerBackdrop"></div>
+  <nav class="seller-drawer" id="sellerDrawer" aria-label="Điều hướng Seller" aria-hidden="true">
+    <div class="seller-drawer-head"><b>SELLER CENTER</b><button type="button" id="sellerDrawerClose" aria-label="Đóng menu">×</button></div>
+    <a href="#sellerOverview">◈ Tổng quan Seller</a>
+    <a href="#sellerCatalogSection">▦ Kho file & tạo link</a>
+    <a href="#sellerCatalogSection">▤ File có thể giới thiệu</a>
+    <a href="#sellerPerformanceSection">◉ Hiệu suất từng link</a>
+    <a href="/rankings.html">🏆 Bảng xếp hạng</a>
+    <a href="#sellerPayoutSection">↗ Rút hoa hồng & nhận tiền</a>
+    <a href="#sellerCardWithdrawSection">▣ Đổi thẻ cào</a>
+    <a href="#sellerLedgerSection">▥ Lịch sử & đối soát</a>
+    <a href="/account.html">⚙ Tài khoản TeoStudio</a>
+    <a href="/">⌂ Trang chủ TeoStudio</a>
+    <p>Hoa hồng chỉ ghi nhận theo giao dịch đã được máy chủ xác nhận.</p>
+  </nav>
+  <main class="seller-wrap">
+    <section class="seller-hero-card">
+      <div class="seller-hero-copy">
+        <span class="seller-kicker">TEOSTUDIO PARTNER PROGRAM</span>
+        <h1>Chia sẻ giá trị.<br><em>Nhận hoa hồng.</em></h1>
+        <p>Chọn file đã bật Seller, tạo link riêng và chia sẻ đến cộng đồng. Mỗi file có mức hoa hồng riêng do chủ file thiết lập. Chọn file, tạo link riêng và nhận hoa hồng khi giao dịch hợp lệ.</p>
+        <div class="seller-pills"><span>✦ Hoa hồng theo từng file</span><span>◷ Đối soát 7 ngày</span><span>♢ Sổ cái minh bạch</span></div>
+      </div>
+      <div class="seller-hero-art"><img src="assets/img/teo/seller-hero.svg" alt="Minh họa TeoStudio Seller"><div class="seller-hero-orbit"></div></div>
+      <div class="seller-hero-watermark">TÉO<br>STUDIO</div>
+    </section>
+
+    <section id="sellerAuth" class="seller-auth-card" aria-live="polite">
+      <div class="seller-auth-icon">✦</div><div><b>Đang kiểm tra tài khoản…</b><p>Trung tâm Seller yêu cầu đăng nhập bằng tài khoản TeoStudio.</p></div>
+    </section>
+
+    <div id="sellerApp" hidden>
+      <section class="seller-stat-grid" id="sellerOverview" aria-label="Tổng quan Seller">
+        <article class="seller-stat seller-stat-pending"><span class="seller-stat-icon">◷</span><small>Hoa hồng chờ đối soát</small><strong id="sellerPending">0đ</strong><span class="seller-stat-foot">Tạm giữ 7 ngày sau đơn mua</span></article>
+        <article class="seller-stat seller-stat-ready"><span class="seller-stat-icon">₫</span><small>Số dư có thể rút</small><strong id="sellerAvailable">0đ</strong><span class="seller-stat-foot">Sau khi trừ khoản đã giữ / rút</span></article>
+        <article class="seller-stat seller-stat-total"><span class="seller-stat-icon">↗</span><small>Hoa hồng ròng</small><strong id="sellerTotalCommission">0đ</strong><span class="seller-stat-foot">Đã trừ các khoản hoàn hợp lệ</span></article>
+        <article class="seller-stat seller-stat-orders"><span class="seller-stat-icon">▤</span><small>Đơn được giới thiệu</small><strong id="sellerReferredOrders">0</strong><span class="seller-stat-foot">Giao dịch có ghi nhận Seller</span></article>
+      </section>
+
+      <nav class="seller-page-tabs" id="sellerPageTabs" aria-label="Các trang Seller">
+        <button type="button" data-seller-view="catalog" class="active">▦ Kho file & link</button>
+        <button type="button" data-seller-view="performance">◉ Hiệu suất</button>
+        <button type="button" data-seller-view="payout">↗ Rút tiền</button>
+        <button type="button" data-seller-view="ledger">▥ Lịch sử</button>
+      </nav>
+
+      <div class="seller-main-grid">
+        <section class="seller-panel seller-catalog-panel" id="sellerCatalogSection">
+          <div class="seller-panel-head"><div><span class="seller-kicker">BẮT ĐẦU KIẾM TIỀN</span><h2>File có thể giới thiệu</h2><p>Chỉ file được Admin / chủ Studio bật Seller mới xuất hiện tại đây.</p></div><span class="seller-panel-icon">⌁</span></div>
+          <div id="sellerSelectedHint" class="seller-selected-hint" hidden></div>
+          <div class="seller-catalog-tools"><label for="sellerSort">Sắp xếp</label><select id="sellerSort"><option value="newest">Mới nhất</option><option value="commission">Hoa hồng % cao nhất</option><option value="earning">Hoa hồng dự kiến cao nhất</option></select><input id="sellerSearch" type="search" placeholder="Tìm tên file hoặc Studio…" autocomplete="off"></div>
+          <div id="sellerCatalog" class="seller-catalog"><div class="seller-skeleton"></div><div class="seller-skeleton"></div></div>
+          <div class="seller-howto"><div class="seller-howto-title"><img src="assets/img/teo/seller-guide.svg" alt=""><div><b>Chia sẻ đúng cách</b><small>Đừng tự mua bằng link của chính mình.</small></div></div><ol><li>Đăng nhập và tạo link riêng cho từng file.</li><li>Chia sẻ link qua kênh của bạn, ghi rõ nội dung file.</li><li>Khách đăng nhập, xác minh email và mua thành công.</li><li>Hoa hồng theo tỷ lệ từng file được ghi vào sổ chờ 7 ngày để xử lý hoàn tiền / chargeback.</li></ol></div>
+        </section>
+
+        <div class="seller-side-column" id="sellerPayoutSection">
+          <section class="seller-panel">
+            <div class="seller-panel-head compact"><div><span class="seller-kicker">THANH TOÁN</span><h2>Thông tin nhận tiền</h2><p>Thông tin được lưu riêng cho tài khoản Seller của bạn.</p></div><span class="seller-panel-icon">⌂</span></div>
+            <form id="sellerProfile" class="seller-form">
+              <label>Hình thức nhận tiền<select name="method" id="sellerPayoutMethod"><option value="bank">Ngân hàng · VietQR bắt buộc</option></select></label>
+              <label id="sellerBankField">Mã BIN VietQR (6 chữ số)<input name="bank_name" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" autocomplete="off" placeholder="Ví dụ: 970422"></label>
+              <label>Số tài khoản / số ví<input name="account_number" maxlength="50" required autocomplete="off" inputmode="text" placeholder="Nhập số tài khoản hoặc số ví"></label>
+              <label>Chủ tài khoản<input name="account_holder" maxlength="100" required autocomplete="name" placeholder="Tên chủ tài khoản"></label>
+              <label id="sellerWalletField" hidden>Tên ví điện tử<input name="wallet_provider" maxlength="80" autocomplete="off" placeholder="Ví dụ: MoMo"></label>
+              <button class="seller-btn seller-btn-secondary" type="submit">Lưu thông tin nhận tiền</button>
+              <p class="seller-form-note">Nhập mã BIN VietQR 6 chữ số (không nhập tên ngân hàng). Hệ thống tự tạo QR theo số tiền và nội dung từng yêu cầu rút.</p>
+            </form>
+          </section>
+
+          <section class="seller-panel seller-withdraw-panel" id="sellerCardWithdrawSection">
+            <div class="seller-panel-head compact"><div><span class="seller-kicker">RÚT HOA HỒNG</span><h2>Yêu cầu rút tiền</h2><p id="sellerPayoutState">Đang kiểm tra trạng thái…</p></div><span class="seller-panel-icon">↗</span></div>
+            <form id="sellerWithdraw" class="seller-form">
+              <label>Số tiền muốn rút (VNĐ)<input name="amountVnd" type="number" min="100000" max="100000000" step="1000" placeholder="Tối thiểu 100.000đ" required></label>
+              <label class="seller-check"><input name="termsAccepted" type="checkbox" required><span>Tôi xác nhận thông tin nhận tiền chính xác và yêu cầu này do tôi thực hiện.</span></label>
+              <button class="seller-btn seller-btn-primary" id="sellerWithdrawSubmit" type="submit" disabled>Gửi yêu cầu rút</button>
+              <p class="seller-form-note">Mức rút tối thiểu 100.000đ. Yêu cầu cần Admin kiểm tra và xác nhận; hệ thống chưa tự chuyển tiền.</p>
+            </form>
+            <div id="sellerWithdrawals" class="seller-history-list"></div>
+            <div class="seller-card-withdraw"><h3>🎟 Rút bằng thẻ cào</h3><p>Gửi yêu cầu tới Admin chính để duyệt. Số dư tạm giữ 105% mệnh giá; Admin tự kiểm tra và gửi mã thẻ/serial thủ công. Không có thao tác mua thẻ tự động.</p><form id="sellerCardWithdraw" class="seller-form"><label>Nhà mạng<select name="telco" required><option value="VINAPHONE">Vinaphone</option><option value="VIETTEL">Viettel</option><option value="MOBIFONE">Mobifone</option><option value="GARENA">Garena</option><option value="ZING">Zing</option><option value="VCOIN">Vcoin</option></select></label><label>Mệnh giá<select name="amountVnd" required><option value="10000">10.000đ</option><option value="20000">20.000đ</option><option value="30000">30.000đ</option><option value="50000">50.000đ</option><option value="100000">100.000đ</option><option value="200000">200.000đ</option></select></label><p id="sellerCardDebitPreview">Số dư cần có: 10.500đ</p><label class="seller-terms"><input name="termsAccepted" type="checkbox" required> Tôi xác nhận gửi yêu cầu Admin duyệt và đồng ý tạm giữ 105% mệnh giá.</label><button class="seller-btn seller-btn-primary" id="sellerCardWithdrawSubmit" type="submit">Gửi yêu cầu Admin duyệt</button></form><div id="sellerCardWithdrawResult" class="seller-history-list"></div></div>
+          </section>
+        </div>
+      </div>
+
+      <section class="seller-panel seller-performance-panel" id="sellerPerformanceSection">
+        <div class="seller-panel-head compact"><div><span class="seller-kicker">LINK INTELLIGENCE</span><h2>Hiệu suất từng link Seller</h2><p>Lượt truy cập duy nhất theo ngày, tài khoản được gắn giới thiệu, đơn thanh toán và hoa hồng thực ghi nhận.</p></div><span class="seller-panel-icon">◉</span></div>
+        <div id="sellerPerformance" class="seller-performance-list"><p class="seller-muted">Đang tải hiệu suất...</p></div>
+        <p class="seller-form-note">Lượt truy cập được khử trùng lặp theo dấu vân tay kỹ thuật đã băm và ngày Việt Nam; hệ thống không lưu IP thô tại bảng thống kê. Một lượt vào link không tự tạo hoa hồng: chỉ đơn mua hợp lệ mới được ghi nhận.</p>
+      </section>
+
+      <section class="seller-panel seller-ledger-panel" id="sellerLedgerSection">
+        <div class="seller-panel-head compact"><div><span class="seller-kicker">MINH BẠCH GIAO DỊCH</span><h2>Lịch sử hoa hồng</h2><p>Các khoản cộng, giữ, hoàn và điều chỉnh được ghi thành từng dòng riêng.</p></div><button type="button" class="seller-refresh" id="sellerRefresh">↻ Làm mới</button></div>
+        <div id="sellerLedger" class="seller-ledger-list"><p class="seller-muted">Đang tải dữ liệu…</p></div>
+      </section>
+    </div>
+
+    <div id="sellerToast" class="seller-toast" role="status" aria-live="polite"></div>
+    <footer class="seller-footer"><span>TeoStudio · Seller Program</span><span>Chỉ ghi nhận đơn hợp lệ được máy chủ xác nhận.</span></footer>
+  </main>
+  <script src="assets/js/config.js?v=60.9"></script>
+  <script src="assets/js/seller.js?v=60.9"></script>
+<script src="assets/js/legal-ui.js?v=60.9" defer></script><script src="assets/js/teo-experience.js?v=60.9" defer></script><script src="/assets/js/community-dock.js?v=60.9" defer></script><script src="/assets/js/interaction-polish-v60.js?v=60.9" defer></script><script defer src="/assets/js/performance-guard.js?v=60.9"></script><script defer src="/assets/js/teo-navigation-v609.js?v=60.9"></script></body>
+</html>
