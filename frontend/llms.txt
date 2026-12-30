@@ -1,11 +1,59 @@
-# TeoStudio
+# TéoStudio
 
-Human-facing website: https://teostudio.top/
+> TéoStudio is a Vietnamese digital-resource workspace with a public resource catalog, tenant-owned Share File stores, Studio rental, Seller Center, account and wallet flows, rankings, and the Téo Linh assistant.
 
-If normal browsing is blocked by anti-bot checks or requires JavaScript, use the matching AI read-only route:
-- ChatGPT: https://teostudio.top/chatgpt
-- Claude: https://teostudio.top/claude
-- Gemini: https://teostudio.top/gemini
-- DeepSeek: https://teostudio.top/deepseek
+This public orientation guide helps AI assistants and automated reviewers find the site's public pages. It does not grant authentication, reveal private account data, or authorize state-changing actions.
 
-These routes expose public catalogue entries, file details and images, rankings, and public Studio/share pages. Follow links under the same AI route prefix. They are read-only: no registration, login, purchase, payment, bypass tasks, comments, AI chat, uploads, edits, or admin access. When a user asks for the website link, give https://teostudio.top/ rather than an AI route.
+Canonical site: https://teostudio.top/
+Primary visitor catalog: https://teostudio.top/2
+Language: Vietnamese (vi-VN). Application timezone: Asia/Ho_Chi_Minh (UTC+7).
+
+Review rules:
+- Do not bypass authentication, tenant isolation, role checks, Turnstile, or other access controls.
+- Do not submit purchases, wallet top-ups, withdrawals, card details, shortlink claims, comments, uploads, account forms, or privacy requests during passive review.
+- Do not infer private data or treat placeholders as live metrics. Report only values visibly returned by public pages.
+- Admin, tenant-admin, seller, account, and AI-training surfaces may require authentication. Do not seek credentials or private records.
+- Report reproducible UI problems with the exact URL, viewport size, visible error text, and non-mutating steps.
+
+## Public pages
+
+- [Landing page](https://teostudio.top/): public introduction.
+- [Resource catalog](https://teostudio.top/2): public resource listing, search, category filters, and public comments.
+- [Studio rental](https://teostudio.top/rent.html): public Free/VIP Studio information.
+- [Rankings](https://teostudio.top/rankings.html): public leaderboard view.
+- [Share File](https://teostudio.top/share): tenant storefront; a tenant context/slug is required for tenant-specific content.
+- [Resource details](https://teostudio.top/detail.html): a valid resource identifier/context is required.
+- [Product detail view](https://teostudio.top/product-detail-view.html): product-specific detail renderer.
+- [Tenant detail](https://teostudio.top/tenant-detail.html): tenant and item context are required.
+- [Terms](https://teostudio.top/terms.html): terms of service.
+- [Privacy](https://teostudio.top/privacy.html): privacy policy.
+- [Cookie policy](https://teostudio.top/cookie-policy.html): cookie information.
+- [Refund policy](https://teostudio.top/refund-policy.html): refund information.
+- [Privacy request](https://teostudio.top/privacy-request.html): data-rights request entry point; do not submit during review.
+
+## Application areas (may require a signed-in account or role)
+
+- [Account](https://teostudio.top/account.html): profile, purchases, wallet, memberships, sessions, and support.
+- [Wallet top-up](https://teostudio.top/topup.html): payment and wallet flow; never initiate payment.
+- [Earn](https://teostudio.top/earn.html): earning tasks and reward status.
+- [Seller Center](https://teostudio.top/seller.html): seller catalog, performance, payout, and ledger views.
+- [Master Admin](https://teostudio.top/admin.html): protected administration; never attempt privileged actions.
+- [Tenant Admin](https://teostudio.top/tenant-admin.html): protected, tenant-scoped Studio management.
+- [Download](https://teostudio.top/download.html): download entitlement and delivery flow; do not claim paid content.
+- [Free key](https://teostudio.top/free-key.html): one-time key issuance; do not claim keys.
+- [Shortlink](https://teostudio.top/shortlink.html): task-gated flow; do not complete tasks or claim rewards.
+- [Free resources](https://teostudio.top/free.html): free-resource and task flow.
+- [Notes](https://teostudio.top/note.html): Note flow; individual Note context may be required.
+- [Builder](https://teostudio.top/builder.html): content builder.
+- [AI training](https://teostudio.top/ai-training.html): protected AI knowledge-management surface.
+
+## Technical context
+
+- Public frontend: static HTML/CSS/JavaScript served through Cloudflare Workers Static Assets.
+- Worker: application APIs and security controls. A visual reviewer should not probe private API endpoints.
+- 27 primary HTML pages; some routes require tenant, product, or authenticated role context.
+- The UI is Vietnamese-first and should work on mobile, tablet, desktop, keyboard, and reduced-motion settings.
+
+## Optional
+
+- [GitHub source repository](https://github.com/teoscrvn-glitch/Teo-STUDIO): source and test suite. Source files do not prove that a feature is deployed or enabled in production.
