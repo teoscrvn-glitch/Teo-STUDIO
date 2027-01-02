@@ -152,4 +152,7 @@ node --check frontend/assets/js/intro-motion.js
 node --check frontend/assets/js/shell-v61.js
 node scripts/test-v62-phase1.mjs
 
+echo '[45/45] Admin product read-path cold-start regression'
+node scripts/test-admin-products-read-path.mjs
+
 echo 'PASS: local syntax, helper, static and SQLite simulation checks only. Live Cloudflare D1, actual payment/provider callbacks, Telegram delivery, cross-device UI and platform follow verification are NOT tested here.'
